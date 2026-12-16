@@ -315,10 +315,10 @@
   <section id="seccion-login" class="login-wrapper">
     <form id="form-login" class="login-card">
       <h1>🔒 Iniciar Sesión</h1>
-      <p class="login-hint">Acceso a AutoGest Pro · Admin: <strong>admin</strong> / Mecánico: <strong>mecanico1</strong></p>
+      <p class="login-hint">AutoGest Pro · Admin: <strong>admin</strong> · Mecánico: <strong>mecanico1</strong> · Cliente: <strong>cliente1</strong></p>
       <div class="form-group">
         <label for="login-usuario">Usuario</label>
-        <input id="login-usuario" type="text" placeholder="Ej. admin o mecanico1" required autocomplete="username" />
+        <input id="login-usuario" type="text" placeholder="Ej. admin, mecanico1 o cliente1" required autocomplete="username" />
       </div>
       <div class="form-group">
         <label for="login-password">Contraseña</label>
@@ -327,6 +327,68 @@
       <button type="submit" class="btn-primary">Entrar al Sistema</button>
       <div id="login-error" class="error-msg"></div>
     </form>
+  </section>
+
+  <!-- VISTA CLIENTE -->
+  <section id="seccion-cliente" class="oculto">
+    <header class="topbar">
+      <h1>🚗 AutoGest Pro - Portal del Cliente</h1>
+      <p>Consulta el estado de tus vehículos y el avance de tus órdenes de servicio</p>
+    </header>
+
+    <div class="session-bar">
+      <div id="info-usuario-cli">Usuario: —</div>
+      <div class="session-actions">
+        <button id="btn-abrir-password-cli" type="button" class="btn-warning btn-sm">🔑 Contraseña</button>
+        <button id="btn-logout-cli" type="button" class="btn-danger btn-sm">Cerrar Sesión</button>
+      </div>
+    </div>
+
+    <main class="container">
+      <div class="kpis">
+        <div class="kpi-card"><span>Mis Vehículos</span><strong id="cli-kpi-vehiculos">0</strong></div>
+        <div class="kpi-card"><span>Mis Órdenes</span><strong id="cli-kpi-ordenes">0</strong></div>
+        <div class="kpi-card"><span>En Taller</span><strong id="cli-kpi-activas">0</strong></div>
+        <div class="kpi-card"><span>Terminadas</span><strong id="cli-kpi-terminadas">0</strong></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <input id="cli-buscador" type="search" placeholder="🔍 Buscar por folio, vehículo, placa o diagnóstico..." />
+        </div>
+        <div class="tabs">
+          <button type="button" id="cli-filtro-mias" class="tab-btn active">Mis Órdenes</button>
+          <button type="button" id="cli-filtro-todas" class="tab-btn">Ver Todas</button>
+          <select id="cli-filtro-estado" style="width:auto; min-width:170px;">
+            <option value="">Todos los estados</option>
+            <option value="recibido">recibido</option>
+            <option value="diagnostico">diagnostico</option>
+            <option value="en_reparacion">en_reparacion</option>
+            <option value="esperando_refaccion">esperando_refaccion</option>
+            <option value="terminado">terminado</option>
+            <option value="entregado">entregado</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="cli-titulo-ordenes">📋 Mis Órdenes de Servicio</h2>
+            <small id="cli-subtitulo-ordenes">Estado y observaciones del taller</small>
+          </div>
+          <div id="cli-lista-ordenes" class="item-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>🚘 Vehículos Registrados</h2>
+            <small>Unidades vinculadas</small>
+          </div>
+          <div id="cli-lista-vehiculos" class="item-list"></div>
+        </div>
+      </div>
+    </main>
   </section>
 
   <!-- VISTA MECÁNICO -->
@@ -664,11 +726,8 @@
       selected: { clienteId: null, vehiculoId: null, empleadoId: null, refaccionId: null },
       mode: { cliente: 'add', vehiculo: 'add', empleado: 'add', refaccion: 'add' },
       search: '',
-      mec: {
-        soloMias: true,
-        estado: '',
-        search: ''
-      }
+      mec: { soloMias: true, estado: '', search: '' },
+      cli: { soloMias: true, estado: '', search: '' }
     };
 
     const $ = (id) => document.getElementById(id);
@@ -734,6 +793,15 @@
       }) || null;
     }
 
+    function findCurrentClienteDoc() {
+      const userName = String(state.user?.nombre || '').toLowerCase();
+      const limpio = userName.split('(')[0].trim();
+      return state.clientes.find((c) => {
+        const full = `${c.nombre || ''} ${c.apellidos || ''}`.trim().toLowerCase();
+        return (full && limpio.includes(full)) || (full && userName.includes(full)) || (c.nombre && limpio.includes(String(c.nombre).toLowerCase()));
+      }) || null;
+    }
+
     // --- LOGIN & LOGOUT ---
     $('form-login').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -759,12 +827,14 @@
       state.user = null;
       $('seccion-panel').classList.add('oculto');
       $('seccion-mecanico').classList.add('oculto');
+      $('seccion-cliente').classList.add('oculto');
       $('seccion-login').classList.remove('oculto');
       $('form-login').reset();
     }
 
     $('btn-logout').addEventListener('click', logoutSession);
     $('btn-logout-mec').addEventListener('click', logoutSession);
+    $('btn-logout-cli').addEventListener('click', logoutSession);
 
     function enterPanel() {
       $('seccion-login').classList.add('oculto');
@@ -772,11 +842,19 @@
 
       if (rol === 'mecanico') {
         $('seccion-panel').classList.add('oculto');
+        $('seccion-cliente').classList.add('oculto');
         $('seccion-mecanico').classList.remove('oculto');
         $('info-usuario-mec').textContent = `Usuario: ${state.user.nombre} (MECANICO)`;
         loadMecanicoData();
+      } else if (rol === 'cliente') {
+        $('seccion-panel').classList.add('oculto');
+        $('seccion-mecanico').classList.add('oculto');
+        $('seccion-cliente').classList.remove('oculto');
+        $('info-usuario-cli').textContent = `Usuario: ${state.user.nombre} (CLIENTE)`;
+        loadClienteData();
       } else {
         $('seccion-mecanico').classList.add('oculto');
+        $('seccion-cliente').classList.add('oculto');
         $('seccion-panel').classList.remove('oculto');
         $('info-usuario').textContent = `Usuario: ${state.user.nombre} (${rol.toUpperCase()})`;
         loadAllData();
@@ -790,6 +868,7 @@
     }
     $('btn-abrir-password').addEventListener('click', openPasswordModal);
     $('btn-abrir-password-mec').addEventListener('click', openPasswordModal);
+    $('btn-abrir-password-cli').addEventListener('click', openPasswordModal);
     $('btn-cancelar-password').addEventListener('click', () => $('modal-password').classList.add('oculto'));
     $('form-password').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -804,6 +883,119 @@
         notifyAction('Error al actualizar contraseña: ' + err.message, true);
       }
     });
+
+    // --- VISTA CLIENTE ---
+    async function loadClienteData() {
+      try {
+        const [ordenes, vehiculos, clientes, empleados] = await Promise.all([
+          api('/api/ordenes'),
+          api('/api/vehiculos'),
+          api('/api/clientes'),
+          api('/api/empleados')
+        ]);
+        state.ordenes = ordenes;
+        state.vehiculos = vehiculos;
+        state.clientes = clientes;
+        state.empleados = empleados;
+        renderClienteView();
+      } catch (err) {
+        notifyAction('Error al cargar información del cliente: ' + err.message, true);
+      }
+    }
+
+    $('cli-filtro-mias').addEventListener('click', () => {
+      state.cli.soloMias = true;
+      $('cli-filtro-mias').classList.add('active');
+      $('cli-filtro-todas').classList.remove('active');
+      renderClienteView();
+    });
+
+    $('cli-filtro-todas').addEventListener('click', () => {
+      state.cli.soloMias = false;
+      $('cli-filtro-todas').classList.add('active');
+      $('cli-filtro-mias').classList.remove('active');
+      renderClienteView();
+    });
+
+    $('cli-filtro-estado').addEventListener('change', (e) => {
+      state.cli.estado = e.target.value;
+      renderClienteView();
+    });
+
+    $('cli-buscador').addEventListener('input', (e) => {
+      state.cli.search = e.target.value.trim().toLowerCase();
+      renderClienteView();
+    });
+
+    function renderClienteView() {
+      const cliDoc = findCurrentClienteDoc();
+      const cliId = cliDoc ? String(cliDoc._id) : null;
+
+      const misVehiculos = state.cli.soloMias && cliId
+        ? state.vehiculos.filter((v) => String(v.cliente_id) === cliId)
+        : state.vehiculos;
+
+      const misVehiculosIds = new Set(misVehiculos.map((v) => String(v._id)));
+
+      const baseOrdenes = state.cli.soloMias && cliId
+        ? state.ordenes.filter((o) => String(o.cliente_id) === cliId || misVehiculosIds.has(String(o.vehiculo_id)))
+        : state.ordenes;
+
+      $('cli-titulo-ordenes').textContent = state.cli.soloMias && cliDoc
+        ? `📋 Órdenes de ${cliDoc.nombre} ${cliDoc.apellidos || ''}`.trim()
+        : '📋 Órdenes de Servicio';
+
+      $('cli-subtitulo-ordenes').textContent = cliDoc
+        ? `Cuenta vinculada: ${cliDoc.nombre} ${cliDoc.apellidos || ''}`
+        : 'Mostrando registros disponibles del taller';
+
+      $('cli-kpi-vehiculos').textContent = misVehiculos.length;
+      $('cli-kpi-ordenes').textContent = baseOrdenes.length;
+      $('cli-kpi-activas').textContent = baseOrdenes.filter((o) => !['terminado', 'entregado', 'cancelado'].includes(o.estado)).length;
+      $('cli-kpi-terminadas').textContent = baseOrdenes.filter((o) => ['terminado', 'entregado'].includes(o.estado)).length;
+
+      const ordenesFiltradas = baseOrdenes.filter((o) => {
+        if (state.cli.estado && o.estado !== state.cli.estado) return false;
+        if (!state.cli.search) return true;
+        const txt = `${o.folio || ''} ${o.observaciones || o.descripcion || ''} ${getVehiculoLabelById(o.vehiculo_id)} ${o.estado || ''}`.toLowerCase();
+        return txt.includes(state.cli.search);
+      });
+
+      $('cli-lista-ordenes').innerHTML = ordenesFiltradas.length
+        ? ordenesFiltradas.map((o) => {
+            const estado = o.estado || 'recibido';
+            const obs = o.observaciones || o.descripcion || 'Sin observaciones registradas por el taller.';
+            const mec = getEmpleadoNombreById(o.mecanico_id);
+            const totalTexto = typeof o.total === 'number' ? ` · Total: <strong>$${o.total.toFixed(2)}</strong>` : '';
+            return `
+              <div class="item-row" style="cursor:default;">
+                <div class="item-top">
+                  <strong>Folio ${escapeHtml(o.folio)}</strong>
+                  <span class="badge badge-${escapeHtml(estado)}">${escapeHtml(estado)}</span>
+                </div>
+                <div class="item-meta">Vehículo: <strong>${escapeHtml(getVehiculoLabelById(o.vehiculo_id))}</strong></div>
+                <div class="item-meta">Mecánico asignado: <strong>${escapeHtml(mec)}</strong>${totalTexto}</div>
+                <div class="item-meta">Observaciones: ${escapeHtml(obs)}</div>
+              </div>
+            `;
+          }).join('')
+        : '<p class="item-meta">No hay órdenes registradas para mostrar.</p>';
+
+      $('cli-lista-vehiculos').innerHTML = misVehiculos.length
+        ? misVehiculos.map((v) => {
+            const placa = v.placa || v.placas || '';
+            const anio = v.anio ?? v.año ?? '';
+            return `
+              <div class="item-row" style="cursor:default;">
+                <div class="item-top">
+                  <strong>${escapeHtml(v.marca)} ${escapeHtml(v.modelo)} (${escapeHtml(anio)})</strong>
+                </div>
+                <div class="item-meta">Placa: <strong>${escapeHtml(placa)}</strong> · Propietario: ${escapeHtml(getClienteNombreById(v.cliente_id))}</div>
+              </div>
+            `;
+          }).join('')
+        : '<p class="item-meta">No hay vehículos vinculados a esta cuenta.</p>';
+    }
 
     // --- VISTA MECÁNICO ---
     async function loadMecanicoData() {
