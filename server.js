@@ -10,7 +10,27 @@ const bcrypt = require('bcrypt');
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(cors());
+
+const allowedOrigins = [
+    'https://taller-web-bxo6.onrender.com',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000'
+];
+
+app.use(cors({
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin) || process.env.ALLOW_ALL_ORIGINS === 'true') {
+            return callback(null, true);
+        }
+        return callback(new Error('Origen no permitido por CORS'));
+    }
+}));
+
+app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    next();
+});
 
 app.use(express.static(path.join(__dirname)));
 
@@ -36,7 +56,12 @@ function parseObjectId(id) {
     return new ObjectId(id);
 }
 
-MongoClient.connect(uri, { tlsInsecure: true })
+const mongoOptions = {
+    tls: true,
+    ...(process.env.MONGO_TLS_INSECURE === 'true' ? { tlsInsecure: true } : {})
+};
+
+MongoClient.connect(uri, mongoOptions)
     .then(async client => {
         db = client.db(dbName);
         console.log("¡Conectado exitosamente a MongoDB Atlas!");
