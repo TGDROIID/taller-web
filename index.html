@@ -721,7 +721,15 @@
       el.textContent = msg;
       el.classList.remove('oculto');
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('oculto'), 2800);
+      el._timer = setTimeout(() => el.classList.add('oculto'), 3000);
+    }
+
+    function notifyAction(msg, isError = false) {
+      showToast(msg);
+      if (isError) {
+        console.error(msg);
+      }
+      alert(msg);
     }
 
     function escapeHtml(value) {
@@ -737,9 +745,9 @@
         headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
         ...options
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.mensaje || data.error || 'Error en la solicitud');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.exito === false) {
+        throw new Error(data.mensaje || data.error || `Error HTTP ${res.status}`);
       }
       return data;
     }
@@ -799,9 +807,9 @@
           body: JSON.stringify({ nuevaPassword })
         });
         $('modal-password').classList.add('oculto');
-        showToast('Contraseña actualizada');
+        notifyAction('Contraseña actualizada correctamente.');
       } catch (err) {
-        showToast(err.message);
+        notifyAction('Error al actualizar contraseña: ' + err.message, true);
       }
     });
 
@@ -839,7 +847,7 @@
         state.refacciones = refacciones;
         renderAll();
       } catch (err) {
-        showToast('Error al cargar datos: ' + err.message);
+        notifyAction('Error al cargar datos de MongoDB Atlas: ' + err.message, true);
       }
     }
 
@@ -920,50 +928,66 @@
         sel.addEventListener('change', async (e) => {
           const id = e.target.dataset.id;
           const mecanico_asignado = e.target.value || 'Sin asignar';
-          await api(`/api/ordenes/${id}`, {
-            method: 'PUT',
-            body: JSON.stringify({ mecanico_asignado, estado: 'en_proceso' })
-          });
-          showToast('Mecánico asignado');
-          loadAllData();
+          try {
+            await api(`/api/ordenes/${id}`, {
+              method: 'PUT',
+              body: JSON.stringify({ mecanico_asignado, estado: 'en_proceso' })
+            });
+            notifyAction('Mecánico asignado y orden actualizada.');
+            await loadAllData();
+          } catch (err) {
+            notifyAction('No se pudo asignar mecánico: ' + err.message, true);
+          }
         });
       });
 
       document.querySelectorAll('.btn-terminar').forEach((btn) => {
         btn.addEventListener('click', async (e) => {
           const id = e.target.dataset.id;
-          await api(`/api/ordenes/${id}`, {
-            method: 'PUT',
-            body: JSON.stringify({ estado: 'terminado' })
-          });
-          showToast('Orden marcada como terminada');
-          loadAllData();
+          try {
+            await api(`/api/ordenes/${id}`, {
+              method: 'PUT',
+              body: JSON.stringify({ estado: 'terminado' })
+            });
+            notifyAction('Orden marcada como terminada.');
+            await loadAllData();
+          } catch (err) {
+            notifyAction('No se pudo actualizar la orden: ' + err.message, true);
+          }
         });
       });
 
       document.querySelectorAll('.btn-del-orden').forEach((btn) => {
         btn.addEventListener('click', async (e) => {
           const id = e.target.dataset.id;
-          await api(`/api/ordenes/${id}`, { method: 'DELETE' });
-          showToast('Orden eliminada');
-          loadAllData();
+          try {
+            await api(`/api/ordenes/${id}`, { method: 'DELETE' });
+            notifyAction('Orden eliminada correctamente.');
+            await loadAllData();
+          } catch (err) {
+            notifyAction('No se pudo eliminar la orden: ' + err.message, true);
+          }
         });
       });
     }
 
     $('form-orden').addEventListener('submit', async (e) => {
       e.preventDefault();
-      await api('/api/ordenes', {
-        method: 'POST',
-        body: JSON.stringify({
-          folio: $('orden-folio').value.trim(),
-          descripcion: $('orden-descripcion').value.trim(),
-          vehiculo: $('orden-vehiculo').value
-        })
-      });
-      $('form-orden').reset();
-      showToast('Orden creada');
-      loadAllData();
+      try {
+        await api('/api/ordenes', {
+          method: 'POST',
+          body: JSON.stringify({
+            folio: $('orden-folio').value.trim(),
+            descripcion: $('orden-descripcion').value.trim(),
+            vehiculo: $('orden-vehiculo').value
+          })
+        });
+        $('form-orden').reset();
+        notifyAction('Orden de servicio registrada correctamente.');
+        await loadAllData();
+      } catch (err) {
+        notifyAction('No se pudo crear la orden: ' + err.message, true);
+      }
     });
 
     // --- CLIENTES ---
@@ -979,7 +1003,7 @@
 
     $('modo-cliente-add').addEventListener('click', () => setClienteMode('add'));
     $('modo-cliente-edit').addEventListener('click', () => {
-      if (!state.selected.clienteId) return showToast('Selecciona un cliente primero');
+      if (!state.selected.clienteId) return notifyAction('Selecciona un cliente primero.');
       setClienteMode('edit');
     });
 
@@ -1020,10 +1044,14 @@
       $('lista-clientes').querySelectorAll('.btn-del-cliente').forEach((btn) => {
         btn.addEventListener('click', async (e) => {
           e.stopPropagation();
-          await api(`/api/clientes/${btn.dataset.id}`, { method: 'DELETE' });
-          if (state.selected.clienteId === btn.dataset.id) setClienteMode('add');
-          showToast('Cliente eliminado');
-          loadAllData();
+          try {
+            await api(`/api/clientes/${btn.dataset.id}`, { method: 'DELETE' });
+            if (state.selected.clienteId === btn.dataset.id) setClienteMode('add');
+            notifyAction('Cliente eliminado correctamente.');
+            await loadAllData();
+          } catch (err) {
+            notifyAction('No se pudo eliminar el cliente: ' + err.message, true);
+          }
         });
       });
     }
@@ -1036,21 +1064,25 @@
         telefono: $('cliente-telefono').value.trim(),
         correo: $('cliente-correo').value.trim()
       };
-      if (state.mode.cliente === 'edit' && state.selected.clienteId) {
-        await api(`/api/clientes/${state.selected.clienteId}`, {
-          method: 'PUT',
-          body: JSON.stringify(payload)
-        });
-        showToast('Cliente actualizado');
-      } else {
-        await api('/api/clientes', {
-          method: 'POST',
-          body: JSON.stringify(payload)
-        });
-        showToast('Cliente registrado');
+      try {
+        if (state.mode.cliente === 'edit' && state.selected.clienteId) {
+          await api(`/api/clientes/${state.selected.clienteId}`, {
+            method: 'PUT',
+            body: JSON.stringify(payload)
+          });
+          notifyAction('Cliente actualizado correctamente.');
+        } else {
+          await api('/api/clientes', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          });
+          notifyAction('Cliente registrado correctamente.');
+        }
+        setClienteMode('add');
+        await loadAllData();
+      } catch (err) {
+        notifyAction('No se pudo guardar el cliente: ' + err.message, true);
       }
-      setClienteMode('add');
-      loadAllData();
     });
 
     // --- VEHÍCULOS ---
@@ -1066,7 +1098,7 @@
 
     $('modo-vehiculo-add').addEventListener('click', () => setVehiculoMode('add'));
     $('modo-vehiculo-edit').addEventListener('click', () => {
-      if (!state.selected.vehiculoId) return showToast('Selecciona un vehículo primero');
+      if (!state.selected.vehiculoId) return notifyAction('Selecciona un vehículo primero.');
       setVehiculoMode('edit');
     });
 
@@ -1108,10 +1140,14 @@
       $('lista-vehiculos').querySelectorAll('.btn-del-vehiculo').forEach((btn) => {
         btn.addEventListener('click', async (e) => {
           e.stopPropagation();
-          await api(`/api/vehiculos/${btn.dataset.id}`, { method: 'DELETE' });
-          if (state.selected.vehiculoId === btn.dataset.id) setVehiculoMode('add');
-          showToast('Vehículo eliminado');
-          loadAllData();
+          try {
+            await api(`/api/vehiculos/${btn.dataset.id}`, { method: 'DELETE' });
+            if (state.selected.vehiculoId === btn.dataset.id) setVehiculoMode('add');
+            notifyAction('Vehículo eliminado correctamente.');
+            await loadAllData();
+          } catch (err) {
+            notifyAction('No se pudo eliminar el vehículo: ' + err.message, true);
+          }
         });
       });
     }
@@ -1125,21 +1161,25 @@
         placas: $('vehiculo-placas').value.trim(),
         cliente: $('vehiculo-cliente').value
       };
-      if (state.mode.vehiculo === 'edit' && state.selected.vehiculoId) {
-        await api(`/api/vehiculos/${state.selected.vehiculoId}`, {
-          method: 'PUT',
-          body: JSON.stringify(payload)
-        });
-        showToast('Vehículo actualizado');
-      } else {
-        await api('/api/vehiculos', {
-          method: 'POST',
-          body: JSON.stringify(payload)
-        });
-        showToast('Vehículo registrado');
+      try {
+        if (state.mode.vehiculo === 'edit' && state.selected.vehiculoId) {
+          await api(`/api/vehiculos/${state.selected.vehiculoId}`, {
+            method: 'PUT',
+            body: JSON.stringify(payload)
+          });
+          notifyAction('Vehículo actualizado correctamente.');
+        } else {
+          await api('/api/vehiculos', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          });
+          notifyAction('Vehículo registrado correctamente.');
+        }
+        setVehiculoMode('add');
+        await loadAllData();
+      } catch (err) {
+        notifyAction('No se pudo guardar el vehículo: ' + err.message, true);
       }
-      setVehiculoMode('add');
-      loadAllData();
     });
 
     // --- EMPLEADOS ---
@@ -1155,7 +1195,7 @@
 
     $('modo-empleado-add').addEventListener('click', () => setEmpleadoMode('add'));
     $('modo-empleado-edit').addEventListener('click', () => {
-      if (!state.selected.empleadoId) return showToast('Selecciona un empleado primero');
+      if (!state.selected.empleadoId) return notifyAction('Selecciona un empleado primero.');
       setEmpleadoMode('edit');
     });
 
@@ -1195,10 +1235,14 @@
       $('lista-empleados').querySelectorAll('.btn-del-empleado').forEach((btn) => {
         btn.addEventListener('click', async (e) => {
           e.stopPropagation();
-          await api(`/api/empleados/${btn.dataset.id}`, { method: 'DELETE' });
-          if (state.selected.empleadoId === btn.dataset.id) setEmpleadoMode('add');
-          showToast('Empleado eliminado');
-          loadAllData();
+          try {
+            await api(`/api/empleados/${btn.dataset.id}`, { method: 'DELETE' });
+            if (state.selected.empleadoId === btn.dataset.id) setEmpleadoMode('add');
+            notifyAction('Empleado eliminado correctamente.');
+            await loadAllData();
+          } catch (err) {
+            notifyAction('No se pudo eliminar el empleado: ' + err.message, true);
+          }
         });
       });
     }
@@ -1210,21 +1254,25 @@
         puesto: $('empleado-puesto').value,
         telefono: $('empleado-telefono').value.trim()
       };
-      if (state.mode.empleado === 'edit' && state.selected.empleadoId) {
-        await api(`/api/empleados/${state.selected.empleadoId}`, {
-          method: 'PUT',
-          body: JSON.stringify(payload)
-        });
-        showToast('Empleado actualizado');
-      } else {
-        await api('/api/empleados', {
-          method: 'POST',
-          body: JSON.stringify(payload)
-        });
-        showToast('Empleado registrado');
+      try {
+        if (state.mode.empleado === 'edit' && state.selected.empleadoId) {
+          await api(`/api/empleados/${state.selected.empleadoId}`, {
+            method: 'PUT',
+            body: JSON.stringify(payload)
+          });
+          notifyAction('Empleado actualizado correctamente.');
+        } else {
+          await api('/api/empleados', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          });
+          notifyAction('Empleado registrado correctamente.');
+        }
+        setEmpleadoMode('add');
+        await loadAllData();
+      } catch (err) {
+        notifyAction('No se pudo guardar el empleado: ' + err.message, true);
       }
-      setEmpleadoMode('add');
-      loadAllData();
     });
 
     // --- REFACCIONES ---
@@ -1240,7 +1288,7 @@
 
     $('modo-refaccion-add').addEventListener('click', () => setRefaccionMode('add'));
     $('modo-refaccion-edit').addEventListener('click', () => {
-      if (!state.selected.refaccionId) return showToast('Selecciona una refacción primero');
+      if (!state.selected.refaccionId) return notifyAction('Selecciona una refacción primero.');
       setRefaccionMode('edit');
     });
 
@@ -1280,10 +1328,14 @@
       $('lista-refacciones').querySelectorAll('.btn-del-refaccion').forEach((btn) => {
         btn.addEventListener('click', async (e) => {
           e.stopPropagation();
-          await api(`/api/refacciones/${btn.dataset.id}`, { method: 'DELETE' });
-          if (state.selected.refaccionId === btn.dataset.id) setRefaccionMode('add');
-          showToast('Refacción eliminada');
-          loadAllData();
+          try {
+            await api(`/api/refacciones/${btn.dataset.id}`, { method: 'DELETE' });
+            if (state.selected.refaccionId === btn.dataset.id) setRefaccionMode('add');
+            notifyAction('Refacción eliminada correctamente.');
+            await loadAllData();
+          } catch (err) {
+            notifyAction('No se pudo eliminar la refacción: ' + err.message, true);
+          }
         });
       });
     }
@@ -1295,21 +1347,25 @@
         precio: Number($('refaccion-precio').value),
         stock: Number($('refaccion-stock').value)
       };
-      if (state.mode.refaccion === 'edit' && state.selected.refaccionId) {
-        await api(`/api/refacciones/${state.selected.refaccionId}`, {
-          method: 'PUT',
-          body: JSON.stringify(payload)
-        });
-        showToast('Refacción actualizada');
-      } else {
-        await api('/api/refacciones', {
-          method: 'POST',
-          body: JSON.stringify(payload)
-        });
-        showToast('Refacción registrada');
+      try {
+        if (state.mode.refaccion === 'edit' && state.selected.refaccionId) {
+          await api(`/api/refacciones/${state.selected.refaccionId}`, {
+            method: 'PUT',
+            body: JSON.stringify(payload)
+          });
+          notifyAction('Refacción actualizada correctamente.');
+        } else {
+          await api('/api/refacciones', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          });
+          notifyAction('Refacción registrada correctamente.');
+        }
+        setRefaccionMode('add');
+        await loadAllData();
+      } catch (err) {
+        notifyAction('No se pudo guardar la refacción: ' + err.message, true);
       }
-      setRefaccionMode('add');
-      loadAllData();
     });
 
     // Restaurar sesión si existe
