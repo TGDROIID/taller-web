@@ -22,11 +22,7 @@
       --radius: 10px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -35,11 +31,8 @@
       line-height: 1.45;
     }
 
-    .oculto {
-      display: none !important;
-    }
+    .oculto { display: none !important; }
 
-    /* LOGIN */
     .login-wrapper {
       min-height: 100vh;
       display: flex;
@@ -58,23 +51,10 @@
       box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
     }
 
-    .login-card h1 {
-      font-size: 1.4rem;
-      margin-bottom: 6px;
-      text-align: center;
-    }
+    .login-card h1 { font-size: 1.4rem; margin-bottom: 6px; text-align: center; }
+    .login-hint { font-size: 0.85rem; color: var(--muted); text-align: center; margin-bottom: 20px; }
 
-    .login-hint {
-      font-size: 0.85rem;
-      color: var(--muted);
-      text-align: center;
-      margin-bottom: 20px;
-    }
-
-    .form-group {
-      margin-bottom: 12px;
-    }
-
+    .form-group { margin-bottom: 12px; }
     .form-group label {
       display: block;
       font-size: 0.82rem;
@@ -109,45 +89,13 @@
       transition: background 0.15s ease, opacity 0.15s ease;
     }
 
-    button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-      width: 100%;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--primary-hover);
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #fff;
-    }
-
-    .btn-warning {
-      background: var(--warning);
-      color: #fff;
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      color: #fff;
-    }
-
-    .btn-secondary {
-      background: #e2e8f0;
-      color: var(--text);
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.8rem;
-    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
 
     .error-msg {
       color: var(--danger);
@@ -157,19 +105,8 @@
       min-height: 20px;
     }
 
-    /* TOPBAR */
-    .topbar {
-      background: var(--header);
-      color: #fff;
-      padding: 18px 24px;
-      text-align: center;
-    }
-
-    .topbar p {
-      color: #cbd5e1;
-      font-size: 0.9rem;
-      margin-top: 4px;
-    }
+    .topbar { background: var(--header); color: #fff; padding: 18px 24px; text-align: center; }
+    .topbar p { color: #cbd5e1; font-size: 0.9rem; margin-top: 4px; }
 
     .session-bar {
       background: var(--subbar);
@@ -182,17 +119,9 @@
       gap: 12px;
     }
 
-    .session-actions {
-      display: flex;
-      gap: 8px;
-    }
+    .session-actions { display: flex; gap: 8px; }
 
-    /* CONTAINER */
-    .container {
-      max-width: 1240px;
-      margin: 22px auto;
-      padding: 0 20px 40px;
-    }
+    .container { max-width: 1240px; margin: 22px auto; padding: 0 20px 40px; }
 
     .kpis {
       display: grid;
@@ -215,11 +144,7 @@
       font-weight: 700;
     }
 
-    .kpi-card strong {
-      display: block;
-      font-size: 1.5rem;
-      margin-top: 4px;
-    }
+    .kpi-card strong { display: block; font-size: 1.5rem; margin-top: 4px; }
 
     .toolbar {
       display: flex;
@@ -230,15 +155,8 @@
       margin-bottom: 18px;
     }
 
-    .search-box {
-      flex: 1 1 320px;
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .search-box { flex: 1 1 320px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 
     .tab-btn {
       background: var(--surface);
@@ -260,9 +178,7 @@
     }
 
     @media (max-width: 900px) {
-      .grid-2 {
-        grid-template-columns: 1fr;
-      }
+      .grid-2 { grid-template-columns: 1fr; }
     }
 
     .card {
@@ -283,14 +199,8 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .card-header h2 {
-      font-size: 1.08rem;
-    }
-
-    .card-header small {
-      color: var(--muted);
-      font-size: 0.8rem;
-    }
+    .card-header h2 { font-size: 1.08rem; }
+    .card-header small { color: var(--muted); font-size: 0.8rem; }
 
     .mode-switch {
       display: grid;
@@ -299,11 +209,7 @@
       margin-bottom: 14px;
     }
 
-    .item-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .item-list { display: flex; flex-direction: column; gap: 10px; }
 
     .item-row {
       border: 1px solid var(--border);
@@ -314,10 +220,7 @@
       cursor: pointer;
     }
 
-    .item-row.selected {
-      border-color: var(--primary);
-      background: #eff6ff;
-    }
+    .item-row.selected { border-color: var(--primary); background: #eff6ff; }
 
     .item-top {
       display: flex;
@@ -327,10 +230,7 @@
       margin-bottom: 4px;
     }
 
-    .item-meta {
-      font-size: 0.84rem;
-      color: #475569;
-    }
+    .item-meta { font-size: 0.84rem; color: #475569; }
 
     .badge {
       display: inline-block;
@@ -341,34 +241,12 @@
       text-transform: uppercase;
     }
 
-    .badge-recibido {
-      background: #dbeafe;
-      color: #1e40af;
-    }
+    .badge-recibido { background: #dbeafe; color: #1e40af; }
+    .badge-en_proceso { background: #fef3c7; color: #92400e; }
+    .badge-terminado { background: #dcfce7; color: #166534; }
 
-    .badge-en_proceso {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .badge-terminado {
-      background: #dcfce7;
-      color: #166534;
-    }
-
-    .order-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .order-controls select {
-      width: auto;
-      min-width: 165px;
-      padding: 6px 10px;
-      font-size: 0.82rem;
-    }
+    .order-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .order-controls select { width: auto; min-width: 165px; padding: 6px 10px; font-size: 0.82rem; }
 
     .toast {
       position: fixed;
@@ -383,7 +261,6 @@
       z-index: 2000;
     }
 
-    /* MODAL */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -403,17 +280,11 @@
       max-width: 400px;
     }
 
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: flex-end;
-      margin-top: 14px;
-    }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
   </style>
 </head>
 <body>
 
-  <!-- LOGIN -->
   <section id="seccion-login" class="login-wrapper">
     <form id="form-login" class="login-card">
       <h1>🔒 Iniciar Sesión</h1>
@@ -431,7 +302,6 @@
     </form>
   </section>
 
-  <!-- PANEL ADMINISTRADOR -->
   <section id="seccion-panel" class="oculto">
     <header class="topbar">
       <h1>🔧 AutoGest Pro - Taller Mecánico</h1>
@@ -447,7 +317,6 @@
     </div>
 
     <main class="container">
-      <!-- KPIs -->
       <div class="kpis">
         <div class="kpi-card"><span>Clientes</span><strong id="kpi-clientes">0</strong></div>
         <div class="kpi-card"><span>Vehículos</span><strong id="kpi-vehiculos">0</strong></div>
@@ -456,7 +325,6 @@
         <div class="kpi-card"><span>Refacciones</span><strong id="kpi-refacciones">0</strong></div>
       </div>
 
-      <!-- BUSCADOR Y PESTAÑAS -->
       <div class="toolbar">
         <div class="search-box">
           <input id="buscador-global" type="search" placeholder="🔍 Buscar clientes, vehículos, órdenes, empleados o refacciones..." />
@@ -543,8 +411,8 @@
                 <input id="cliente-apellidos" type="text" placeholder="Apellidos" required />
               </div>
               <div class="form-group">
-                <label for="cliente-telefono">Teléfono</label>
-                <input id="cliente-telefono" type="text" placeholder="Teléfono" required />
+                <label for="cliente-telefono">Teléfono (10 dígitos)</label>
+                <input id="cliente-telefono" type="text" placeholder="2291234567" required />
               </div>
               <div class="form-group">
                 <label for="cliente-correo">Correo</label>
@@ -577,8 +445,8 @@
                 <input id="vehiculo-anio" type="number" placeholder="Ej. 2022" required />
               </div>
               <div class="form-group">
-                <label for="vehiculo-placas">Placas</label>
-                <input id="vehiculo-placas" type="text" placeholder="Ej. YKZ-451-B" required />
+                <label for="vehiculo-placa">Placa (5 a 10 caracteres)</label>
+                <input id="vehiculo-placa" type="text" placeholder="Ej. YKZ-451-B" required />
               </div>
               <div class="form-group">
                 <label for="vehiculo-cliente">Asignar a Cliente</label>
@@ -634,11 +502,12 @@
                   <option value="gerente">Gerente</option>
                   <option value="mecanico">Mecánico</option>
                   <option value="recepcion">Recepción</option>
+                  <option value="refacciones">Refacciones</option>
                 </select>
               </div>
               <div class="form-group">
-                <label for="empleado-telefono">Teléfono</label>
-                <input id="empleado-telefono" type="text" placeholder="Teléfono" required />
+                <label for="empleado-telefono">Teléfono (opcional)</label>
+                <input id="empleado-telefono" type="text" placeholder="Teléfono" />
               </div>
               <button type="submit" id="btn-guardar-empleado" class="btn-primary">Guardar Empleado</button>
             </form>
@@ -655,11 +524,15 @@
             </div>
             <form id="form-refaccion">
               <div class="form-group">
+                <label for="refaccion-sku">SKU</label>
+                <input id="refaccion-sku" type="text" placeholder="Ej. REF-001" required />
+              </div>
+              <div class="form-group">
                 <label for="refaccion-nombre">Nombre</label>
                 <input id="refaccion-nombre" type="text" placeholder="Ej. Balatas delanteras" required />
               </div>
               <div class="form-group">
-                <label for="refaccion-precio">Precio ($)</label>
+                <label for="refaccion-precio">Precio de venta ($)</label>
                 <input id="refaccion-precio" type="number" step="0.01" placeholder="0.00" required />
               </div>
               <div class="form-group">
@@ -674,7 +547,6 @@
     </main>
   </section>
 
-  <!-- MODAL CAMBIAR CONTRASEÑA -->
   <div id="modal-password" class="modal-backdrop oculto">
     <form id="form-password" class="modal-card">
       <h3>🔑 Cambiar Contraseña</h3>
@@ -699,18 +571,8 @@
       ordenes: [],
       empleados: [],
       refacciones: [],
-      selected: {
-        clienteId: null,
-        vehiculoId: null,
-        empleadoId: null,
-        refaccionId: null
-      },
-      mode: {
-        cliente: 'add',
-        vehiculo: 'add',
-        empleado: 'add',
-        refaccion: 'add'
-      },
+      selected: { clienteId: null, vehiculoId: null, empleadoId: null, refaccionId: null },
+      mode: { cliente: 'add', vehiculo: 'add', empleado: 'add', refaccion: 'add' },
       search: ''
     };
 
@@ -726,9 +588,7 @@
 
     function notifyAction(msg, isError = false) {
       showToast(msg);
-      if (isError) {
-        console.error(msg);
-      }
+      if (isError) console.error(msg);
       alert(msg);
     }
 
@@ -752,17 +612,34 @@
       return data;
     }
 
-    // --- LOGIN & SESIÓN ---
+    function getClienteNombreById(id) {
+      const c = state.clientes.find((x) => String(x._id) === String(id));
+      return c ? `${c.nombre || ''} ${c.apellidos || ''}`.trim() : 'Cliente no asignado';
+    }
+
+    function getVehiculoLabelById(id) {
+      const v = state.vehiculos.find((x) => String(x._id) === String(id));
+      if (!v) return 'Vehículo no asignado';
+      return `${v.marca || ''} ${v.modelo || ''} (${v.anio ?? v.año ?? ''}) - ${v.placa || v.placas || ''}`;
+    }
+
+    function getEmpleadoNombreById(id) {
+      if (!id) return 'Sin asignar';
+      const e = state.empleados.find((x) => String(x._id) === String(id));
+      return e ? e.nombre : 'Sin asignar';
+    }
+
+    // --- LOGIN ---
     $('form-login').addEventListener('submit', async (e) => {
       e.preventDefault();
       $('login-error').textContent = '';
-      const usuario = $('login-usuario').value.trim();
-      const password = $('login-password').value;
-
       try {
         const data = await api('/api/login', {
           method: 'POST',
-          body: JSON.stringify({ usuario, password })
+          body: JSON.stringify({
+            usuario: $('login-usuario').value.trim(),
+            password: $('login-password').value
+          })
         });
         state.user = data;
         sessionStorage.setItem('autogest_user', JSON.stringify(data));
@@ -787,24 +664,18 @@
       loadAllData();
     }
 
-    // --- MODAL CONTRASEÑA ---
+    // --- CONTRASEÑA ---
     $('btn-abrir-password').addEventListener('click', () => {
       $('form-password').reset();
       $('modal-password').classList.remove('oculto');
     });
-
-    $('btn-cancelar-password').addEventListener('click', () => {
-      $('modal-password').classList.add('oculto');
-    });
-
+    $('btn-cancelar-password').addEventListener('click', () => $('modal-password').classList.add('oculto'));
     $('form-password').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const nuevaPassword = $('nueva-password').value.trim();
-      if (!nuevaPassword || !state.user?.id) return;
       try {
         await api(`/api/usuarios/${state.user.id}/password`, {
           method: 'PUT',
-          body: JSON.stringify({ nuevaPassword })
+          body: JSON.stringify({ nuevaPassword: $('nueva-password').value.trim() })
         });
         $('modal-password').classList.add('oculto');
         notifyAction('Contraseña actualizada correctamente.');
@@ -830,7 +701,7 @@
       renderAll();
     });
 
-    // --- CARGA DE DATOS ---
+    // --- CARGA ---
     async function loadAllData() {
       try {
         const [clientes, vehiculos, ordenes, empleados, refacciones] = await Promise.all([
@@ -847,7 +718,7 @@
         state.refacciones = refacciones;
         renderAll();
       } catch (err) {
-        notifyAction('Error al cargar datos de MongoDB Atlas: ' + err.message, true);
+        notifyAction('Error al cargar datos: ' + err.message, true);
       }
     }
 
@@ -876,14 +747,14 @@
         '<option value="">Seleccionar cliente...</option>' +
         state.clientes.map((c) => {
           const full = `${c.nombre || ''} ${c.apellidos || ''}`.trim();
-          return `<option value="${escapeHtml(full)}">${escapeHtml(full)}</option>`;
+          return `<option value="${escapeHtml(c._id)}">${escapeHtml(full)}</option>`;
         }).join('');
 
       $('orden-vehiculo').innerHTML =
         '<option value="">Seleccionar vehículo...</option>' +
         state.vehiculos.map((v) => {
-          const label = `${v.marca || ''} ${v.modelo || ''} (${v.año || ''}) - ${v.placas || ''}`;
-          return `<option value="${escapeHtml(label)}">${escapeHtml(label)}</option>`;
+          const label = `${v.marca || ''} ${v.modelo || ''} (${v.anio ?? v.año ?? ''}) - ${v.placa || v.placas || ''}`;
+          return `<option value="${escapeHtml(v._id)}">${escapeHtml(label)}</option>`;
         }).join('');
     }
 
@@ -891,29 +762,30 @@
     function renderOrdenes() {
       const mecanicos = state.empleados.filter((e) => e.puesto === 'mecanico');
       const filtradas = state.ordenes.filter((o) =>
-        matchesSearch(`${o.folio} ${o.descripcion} ${o.vehiculo || ''} ${o.estado} ${o.mecanico_asignado}`)
+        matchesSearch(`${o.folio} ${o.descripcion || ''} ${getVehiculoLabelById(o.vehiculo_id)} ${o.estado} ${getEmpleadoNombreById(o.mecanico_id)}`)
       );
 
       $('lista-ordenes').innerHTML = filtradas.length
         ? filtradas.map((o) => {
             const estado = o.estado || 'recibido';
-            const badgeClass = `badge-${estado}`;
+            const mecNombre = getEmpleadoNombreById(o.mecanico_id);
             const opcionesMec = ['<option value="">Asignar mecánico...</option>']
               .concat(
                 mecanicos.map((m) => {
-                  const sel = o.mecanico_asignado === m.nombre ? 'selected' : '';
-                  return `<option value="${escapeHtml(m.nombre)}" ${sel}>${escapeHtml(m.nombre)}</option>`;
+                  const sel = String(o.mecanico_id) === String(m._id) ? 'selected' : '';
+                  return `<option value="${escapeHtml(m._id)}" ${sel}>${escapeHtml(m.nombre)}</option>`;
                 })
               ).join('');
 
             return `
-              <div class="item-row" data-orden-id="${o._id}">
+              <div class="item-row">
                 <div class="item-top">
                   <strong>Folio ${escapeHtml(o.folio)}</strong>
-                  <span class="badge ${badgeClass}">${escapeHtml(estado)}</span>
+                  <span class="badge badge-${escapeHtml(estado)}">${escapeHtml(estado)}</span>
                 </div>
-                <div class="item-meta">${escapeHtml(o.descripcion)}</div>
-                <div class="item-meta">Mecánico: <strong>${escapeHtml(o.mecanico_asignado || 'Sin asignar')}</strong></div>
+                <div class="item-meta">Vehículo: <strong>${escapeHtml(getVehiculoLabelById(o.vehiculo_id))}</strong></div>
+                ${o.descripcion ? `<div class="item-meta">${escapeHtml(o.descripcion)}</div>` : ''}
+                <div class="item-meta">Mecánico: <strong>${escapeHtml(mecNombre)}</strong></div>
                 <div class="order-controls">
                   <select class="select-mec" data-id="${o._id}">${opcionesMec}</select>
                   <button type="button" class="btn-success btn-sm btn-terminar" data-id="${o._id}">Marcar Terminado</button>
@@ -926,46 +798,45 @@
 
       document.querySelectorAll('.select-mec').forEach((sel) => {
         sel.addEventListener('change', async (e) => {
-          const id = e.target.dataset.id;
-          const mecanico_asignado = e.target.value || 'Sin asignar';
           try {
-            await api(`/api/ordenes/${id}`, {
+            const body = e.target.value
+              ? { mecanico_id: e.target.value, estado: 'en_proceso' }
+              : { mecanico_id: '' };
+            await api(`/api/ordenes/${e.target.dataset.id}`, {
               method: 'PUT',
-              body: JSON.stringify({ mecanico_asignado, estado: 'en_proceso' })
+              body: JSON.stringify(body)
             });
-            notifyAction('Mecánico asignado y orden actualizada.');
+            notifyAction('Mecánico asignado correctamente.');
             await loadAllData();
           } catch (err) {
-            notifyAction('No se pudo asignar mecánico: ' + err.message, true);
+            notifyAction('Error al asignar mecánico: ' + err.message, true);
           }
         });
       });
 
       document.querySelectorAll('.btn-terminar').forEach((btn) => {
         btn.addEventListener('click', async (e) => {
-          const id = e.target.dataset.id;
           try {
-            await api(`/api/ordenes/${id}`, {
+            await api(`/api/ordenes/${e.target.dataset.id}`, {
               method: 'PUT',
               body: JSON.stringify({ estado: 'terminado' })
             });
             notifyAction('Orden marcada como terminada.');
             await loadAllData();
           } catch (err) {
-            notifyAction('No se pudo actualizar la orden: ' + err.message, true);
+            notifyAction('Error al actualizar orden: ' + err.message, true);
           }
         });
       });
 
       document.querySelectorAll('.btn-del-orden').forEach((btn) => {
         btn.addEventListener('click', async (e) => {
-          const id = e.target.dataset.id;
           try {
-            await api(`/api/ordenes/${id}`, { method: 'DELETE' });
+            await api(`/api/ordenes/${e.target.dataset.id}`, { method: 'DELETE' });
             notifyAction('Orden eliminada correctamente.');
             await loadAllData();
           } catch (err) {
-            notifyAction('No se pudo eliminar la orden: ' + err.message, true);
+            notifyAction('Error al eliminar orden: ' + err.message, true);
           }
         });
       });
@@ -979,7 +850,7 @@
           body: JSON.stringify({
             folio: $('orden-folio').value.trim(),
             descripcion: $('orden-descripcion').value.trim(),
-            vehiculo: $('orden-vehiculo').value
+            vehiculo_id: $('orden-vehiculo').value
           })
         });
         $('form-orden').reset();
@@ -1013,7 +884,7 @@
       );
       $('lista-clientes').innerHTML = lista.length
         ? lista.map((c) => {
-            const selected = state.selected.clienteId === c._id ? 'selected' : '';
+            const selected = String(state.selected.clienteId) === String(c._id) ? 'selected' : '';
             return `
               <div class="item-row ${selected}" data-id="${c._id}">
                 <div class="item-top">
@@ -1029,7 +900,7 @@
       $('lista-clientes').querySelectorAll('.item-row').forEach((row) => {
         row.addEventListener('click', (e) => {
           if (e.target.classList.contains('btn-del-cliente')) return;
-          const cli = state.clientes.find((x) => x._id === row.dataset.id);
+          const cli = state.clientes.find((x) => String(x._id) === String(row.dataset.id));
           if (!cli) return;
           state.selected.clienteId = cli._id;
           $('cliente-nombre').value = cli.nombre || '';
@@ -1046,11 +917,11 @@
           e.stopPropagation();
           try {
             await api(`/api/clientes/${btn.dataset.id}`, { method: 'DELETE' });
-            if (state.selected.clienteId === btn.dataset.id) setClienteMode('add');
+            if (String(state.selected.clienteId) === String(btn.dataset.id)) setClienteMode('add');
             notifyAction('Cliente eliminado correctamente.');
             await loadAllData();
           } catch (err) {
-            notifyAction('No se pudo eliminar el cliente: ' + err.message, true);
+            notifyAction('Error al eliminar cliente: ' + err.message, true);
           }
         });
       });
@@ -1066,16 +937,10 @@
       };
       try {
         if (state.mode.cliente === 'edit' && state.selected.clienteId) {
-          await api(`/api/clientes/${state.selected.clienteId}`, {
-            method: 'PUT',
-            body: JSON.stringify(payload)
-          });
+          await api(`/api/clientes/${state.selected.clienteId}`, { method: 'PUT', body: JSON.stringify(payload) });
           notifyAction('Cliente actualizado correctamente.');
         } else {
-          await api('/api/clientes', {
-            method: 'POST',
-            body: JSON.stringify(payload)
-          });
+          await api('/api/clientes', { method: 'POST', body: JSON.stringify(payload) });
           notifyAction('Cliente registrado correctamente.');
         }
         setClienteMode('add');
@@ -1104,18 +969,20 @@
 
     function renderVehiculos() {
       const lista = state.vehiculos.filter((v) =>
-        matchesSearch(`${v.marca} ${v.modelo} ${v.año} ${v.placas} ${v.cliente || ''}`)
+        matchesSearch(`${v.marca} ${v.modelo} ${v.anio ?? v.año ?? ''} ${v.placa || v.placas || ''} ${getClienteNombreById(v.cliente_id)}`)
       );
       $('lista-vehiculos').innerHTML = lista.length
         ? lista.map((v) => {
-            const selected = state.selected.vehiculoId === v._id ? 'selected' : '';
+            const selected = String(state.selected.vehiculoId) === String(v._id) ? 'selected' : '';
+            const placa = v.placa || v.placas || '';
+            const anio = v.anio ?? v.año ?? '';
             return `
               <div class="item-row ${selected}" data-id="${v._id}">
                 <div class="item-top">
-                  <strong>${escapeHtml(v.marca)} ${escapeHtml(v.modelo)} (${escapeHtml(v.año)})</strong>
+                  <strong>${escapeHtml(v.marca)} ${escapeHtml(v.modelo)} (${escapeHtml(anio)})</strong>
                   <button type="button" class="btn-danger btn-sm btn-del-vehiculo" data-id="${v._id}">Eliminar</button>
                 </div>
-                <div class="item-meta">Placas: <strong>${escapeHtml(v.placas)}</strong> ${v.cliente ? `· Cliente: ${escapeHtml(v.cliente)}` : ''}</div>
+                <div class="item-meta">Placa: <strong>${escapeHtml(placa)}</strong> · Cliente: ${escapeHtml(getClienteNombreById(v.cliente_id))}</div>
               </div>
             `;
           }).join('')
@@ -1124,14 +991,14 @@
       $('lista-vehiculos').querySelectorAll('.item-row').forEach((row) => {
         row.addEventListener('click', (e) => {
           if (e.target.classList.contains('btn-del-vehiculo')) return;
-          const veh = state.vehiculos.find((x) => x._id === row.dataset.id);
+          const veh = state.vehiculos.find((x) => String(x._id) === String(row.dataset.id));
           if (!veh) return;
           state.selected.vehiculoId = veh._id;
           $('vehiculo-marca').value = veh.marca || '';
           $('vehiculo-modelo').value = veh.modelo || '';
-          $('vehiculo-anio').value = veh.año || '';
-          $('vehiculo-placas').value = veh.placas || '';
-          $('vehiculo-cliente').value = veh.cliente || '';
+          $('vehiculo-anio').value = veh.anio ?? veh.año ?? '';
+          $('vehiculo-placa').value = veh.placa || veh.placas || '';
+          $('vehiculo-cliente').value = veh.cliente_id || '';
           setVehiculoMode('edit');
           renderVehiculos();
         });
@@ -1142,11 +1009,11 @@
           e.stopPropagation();
           try {
             await api(`/api/vehiculos/${btn.dataset.id}`, { method: 'DELETE' });
-            if (state.selected.vehiculoId === btn.dataset.id) setVehiculoMode('add');
+            if (String(state.selected.vehiculoId) === String(btn.dataset.id)) setVehiculoMode('add');
             notifyAction('Vehículo eliminado correctamente.');
             await loadAllData();
           } catch (err) {
-            notifyAction('No se pudo eliminar el vehículo: ' + err.message, true);
+            notifyAction('Error al eliminar vehículo: ' + err.message, true);
           }
         });
       });
@@ -1157,22 +1024,16 @@
       const payload = {
         marca: $('vehiculo-marca').value.trim(),
         modelo: $('vehiculo-modelo').value.trim(),
-        año: Number($('vehiculo-anio').value),
-        placas: $('vehiculo-placas').value.trim(),
-        cliente: $('vehiculo-cliente').value
+        anio: Number($('vehiculo-anio').value),
+        placa: $('vehiculo-placa').value.trim().toUpperCase(),
+        cliente_id: $('vehiculo-cliente').value
       };
       try {
         if (state.mode.vehiculo === 'edit' && state.selected.vehiculoId) {
-          await api(`/api/vehiculos/${state.selected.vehiculoId}`, {
-            method: 'PUT',
-            body: JSON.stringify(payload)
-          });
+          await api(`/api/vehiculos/${state.selected.vehiculoId}`, { method: 'PUT', body: JSON.stringify(payload) });
           notifyAction('Vehículo actualizado correctamente.');
         } else {
-          await api('/api/vehiculos', {
-            method: 'POST',
-            body: JSON.stringify(payload)
-          });
+          await api('/api/vehiculos', { method: 'POST', body: JSON.stringify(payload) });
           notifyAction('Vehículo registrado correctamente.');
         }
         setVehiculoMode('add');
@@ -1201,18 +1062,18 @@
 
     function renderEmpleados() {
       const lista = state.empleados.filter((emp) =>
-        matchesSearch(`${emp.nombre} ${emp.puesto} ${emp.telefono}`)
+        matchesSearch(`${emp.nombre} ${emp.puesto} ${emp.telefono || ''}`)
       );
       $('lista-empleados').innerHTML = lista.length
         ? lista.map((emp) => {
-            const selected = state.selected.empleadoId === emp._id ? 'selected' : '';
+            const selected = String(state.selected.empleadoId) === String(emp._id) ? 'selected' : '';
             return `
               <div class="item-row ${selected}" data-id="${emp._id}">
                 <div class="item-top">
                   <strong>${escapeHtml(emp.nombre)}</strong>
                   <button type="button" class="btn-danger btn-sm btn-del-empleado" data-id="${emp._id}">Eliminar</button>
                 </div>
-                <div class="item-meta">Puesto: ${escapeHtml(emp.puesto)} · 📞 ${escapeHtml(emp.telefono || '')}</div>
+                <div class="item-meta">Puesto: ${escapeHtml(emp.puesto)} ${emp.telefono ? `· 📞 ${escapeHtml(emp.telefono)}` : ''}</div>
               </div>
             `;
           }).join('')
@@ -1221,7 +1082,7 @@
       $('lista-empleados').querySelectorAll('.item-row').forEach((row) => {
         row.addEventListener('click', (e) => {
           if (e.target.classList.contains('btn-del-empleado')) return;
-          const emp = state.empleados.find((x) => x._id === row.dataset.id);
+          const emp = state.empleados.find((x) => String(x._id) === String(row.dataset.id));
           if (!emp) return;
           state.selected.empleadoId = emp._id;
           $('empleado-nombre').value = emp.nombre || '';
@@ -1237,11 +1098,11 @@
           e.stopPropagation();
           try {
             await api(`/api/empleados/${btn.dataset.id}`, { method: 'DELETE' });
-            if (state.selected.empleadoId === btn.dataset.id) setEmpleadoMode('add');
+            if (String(state.selected.empleadoId) === String(btn.dataset.id)) setEmpleadoMode('add');
             notifyAction('Empleado eliminado correctamente.');
             await loadAllData();
           } catch (err) {
-            notifyAction('No se pudo eliminar el empleado: ' + err.message, true);
+            notifyAction('Error al eliminar empleado: ' + err.message, true);
           }
         });
       });
@@ -1256,16 +1117,10 @@
       };
       try {
         if (state.mode.empleado === 'edit' && state.selected.empleadoId) {
-          await api(`/api/empleados/${state.selected.empleadoId}`, {
-            method: 'PUT',
-            body: JSON.stringify(payload)
-          });
+          await api(`/api/empleados/${state.selected.empleadoId}`, { method: 'PUT', body: JSON.stringify(payload) });
           notifyAction('Empleado actualizado correctamente.');
         } else {
-          await api('/api/empleados', {
-            method: 'POST',
-            body: JSON.stringify(payload)
-          });
+          await api('/api/empleados', { method: 'POST', body: JSON.stringify(payload) });
           notifyAction('Empleado registrado correctamente.');
         }
         setEmpleadoMode('add');
@@ -1294,18 +1149,19 @@
 
     function renderRefacciones() {
       const lista = state.refacciones.filter((ref) =>
-        matchesSearch(`${ref.nombre} ${ref.precio} ${ref.stock}`)
+        matchesSearch(`${ref.sku || ''} ${ref.nombre} ${ref.precio_venta ?? ref.precio ?? ''} ${ref.stock}`)
       );
       $('lista-refacciones').innerHTML = lista.length
         ? lista.map((ref) => {
-            const selected = state.selected.refaccionId === ref._id ? 'selected' : '';
+            const selected = String(state.selected.refaccionId) === String(ref._id) ? 'selected' : '';
+            const precio = Number(ref.precio_venta ?? ref.precio ?? 0).toFixed(2);
             return `
               <div class="item-row ${selected}" data-id="${ref._id}">
                 <div class="item-top">
                   <strong>${escapeHtml(ref.nombre)}</strong>
                   <button type="button" class="btn-danger btn-sm btn-del-refaccion" data-id="${ref._id}">Eliminar</button>
                 </div>
-                <div class="item-meta">$${Number(ref.precio || 0).toFixed(2)} · Stock: <strong>${Number(ref.stock || 0)}</strong></div>
+                <div class="item-meta">${ref.sku ? `SKU: ${escapeHtml(ref.sku)} · ` : ''}$${precio} · Stock: <strong>${Number(ref.stock || 0)}</strong></div>
               </div>
             `;
           }).join('')
@@ -1314,11 +1170,12 @@
       $('lista-refacciones').querySelectorAll('.item-row').forEach((row) => {
         row.addEventListener('click', (e) => {
           if (e.target.classList.contains('btn-del-refaccion')) return;
-          const ref = state.refacciones.find((x) => x._id === row.dataset.id);
+          const ref = state.refacciones.find((x) => String(x._id) === String(row.dataset.id));
           if (!ref) return;
           state.selected.refaccionId = ref._id;
+          $('refaccion-sku').value = ref.sku || '';
           $('refaccion-nombre').value = ref.nombre || '';
-          $('refaccion-precio').value = ref.precio ?? '';
+          $('refaccion-precio').value = ref.precio_venta ?? ref.precio ?? '';
           $('refaccion-stock').value = ref.stock ?? '';
           setRefaccionMode('edit');
           renderRefacciones();
@@ -1330,11 +1187,11 @@
           e.stopPropagation();
           try {
             await api(`/api/refacciones/${btn.dataset.id}`, { method: 'DELETE' });
-            if (state.selected.refaccionId === btn.dataset.id) setRefaccionMode('add');
+            if (String(state.selected.refaccionId) === String(btn.dataset.id)) setRefaccionMode('add');
             notifyAction('Refacción eliminada correctamente.');
             await loadAllData();
           } catch (err) {
-            notifyAction('No se pudo eliminar la refacción: ' + err.message, true);
+            notifyAction('Error al eliminar refacción: ' + err.message, true);
           }
         });
       });
@@ -1343,22 +1200,17 @@
     $('form-refaccion').addEventListener('submit', async (e) => {
       e.preventDefault();
       const payload = {
+        sku: $('refaccion-sku').value.trim(),
         nombre: $('refaccion-nombre').value.trim(),
-        precio: Number($('refaccion-precio').value),
+        precio_venta: Number($('refaccion-precio').value),
         stock: Number($('refaccion-stock').value)
       };
       try {
         if (state.mode.refaccion === 'edit' && state.selected.refaccionId) {
-          await api(`/api/refacciones/${state.selected.refaccionId}`, {
-            method: 'PUT',
-            body: JSON.stringify(payload)
-          });
+          await api(`/api/refacciones/${state.selected.refaccionId}`, { method: 'PUT', body: JSON.stringify(payload) });
           notifyAction('Refacción actualizada correctamente.');
         } else {
-          await api('/api/refacciones', {
-            method: 'POST',
-            body: JSON.stringify(payload)
-          });
+          await api('/api/refacciones', { method: 'POST', body: JSON.stringify(payload) });
           notifyAction('Refacción registrada correctamente.');
         }
         setRefaccionMode('add');
@@ -1368,7 +1220,6 @@
       }
     });
 
-    // Restaurar sesión si existe
     const saved = sessionStorage.getItem('autogest_user');
     if (saved) {
       try {

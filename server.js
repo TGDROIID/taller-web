@@ -105,7 +105,9 @@ app.get('/api/clientes', async (req, res) => {
 app.get('/api/vehiculos', async (req, res) => {
     try {
         const filtro = {};
-        if (req.query.cliente) filtro.cliente = req.query.cliente;
+        if (req.query.cliente_id && ObjectId.isValid(req.query.cliente_id)) {
+            filtro.cliente_id = new ObjectId(req.query.cliente_id);
+        }
         res.json(await db.collection('vehiculos').find(filtro).toArray());
     }
     catch (err) { res.status(500).json({ error: err.message }); }
@@ -113,8 +115,12 @@ app.get('/api/vehiculos', async (req, res) => {
 app.get('/api/ordenes', async (req, res) => {
     try {
         const filtro = {};
-        if (req.query.mecanico) filtro.mecanico_asignado = req.query.mecanico;
-        if (req.query.vehiculo) filtro.vehiculo = req.query.vehiculo;
+        if (req.query.mecanico_id && ObjectId.isValid(req.query.mecanico_id)) {
+            filtro.mecanico_id = new ObjectId(req.query.mecanico_id);
+        }
+        if (req.query.cliente_id && ObjectId.isValid(req.query.cliente_id)) {
+            filtro.cliente_id = new ObjectId(req.query.cliente_id);
+        }
         res.json(await db.collection('ordenes_servicio').find(filtro).toArray());
     }
     catch (err) { res.status(500).json({ error: err.message }); }
@@ -145,17 +151,10 @@ app.post('/api/clientes', async (req, res) => {
         const correo = String(req.body.correo || '').trim();
 
         if (nombre.length < 2 || apellidos.length < 2) {
-            return res.status(400).json({
-                exito: false,
-                mensaje: "Nombre y apellidos deben tener al menos 2 caracteres."
-            });
+            return res.status(400).json({ exito: false, mensaje: "Nombre y apellidos deben tener al menos 2 caracteres." });
         }
-
         if (!/^[0-9]{10}$/.test(telefonoLimpio)) {
-            return res.status(400).json({
-                exito: false,
-                mensaje: "El teléfono debe contener exactamente 10 dígitos numéricos."
-            });
+            return res.status(400).json({ exito: false, mensaje: "El teléfono debe contener exactamente 10 dígitos numéricos." });
         }
 
         const doc = {
@@ -176,48 +175,171 @@ app.post('/api/clientes', async (req, res) => {
 
 app.post('/api/vehiculos', async (req, res) => {
     try {
-        const r = await db.collection('vehiculos').insertOne({ ...req.body, año: parseInt(req.body.año, 10) || 2020 });
+        const clienteOid = parseObjectId(req.body.cliente_id);
+        if (!clienteOid) {
+            return res.status(400).json({ exito: false, mensaje: "Debes seleccionar un cliente válido." });
+        }
+
+        const placa = String(req.body.placa || req.body.placas || '').trim().toUpperCase();
+        const marca = String(req.body.marca || '').trim();
+        const modelo = String(req.body.modelo || '').trim();
+        const anio = parseInt(req.body.anio ?? req.body.año, 10);
+
+        if (placa.length < 5 || placa.length > 10) {
+            return res.status(400).json({ exito: false, mensaje: "La placa debe tener entre 5 y 10 caracteres." });
+        }
+        if (!marca || !modelo || Number.isNaN(anio)) {
+            return res.status(400).json({ exito: false, mensaje: "Marca, modelo y año son obligatorios." });
+        }
+
+        const doc = {
+            cliente_id: clienteOid,
+            placa,
+            marca,
+            modelo,
+            anio,
+            ...(req.body.vin ? { vin: String(req.body.vin).trim().toUpperCase() } : {})
+        };
+
+        const r = await db.collection('vehiculos').insertOne(doc);
         res.status(201).json({ exito: true, id: r.insertedId });
-    } catch (err) { res.status(500).json({ exito: false, mensaje: err.message }); }
+    } catch (err) {
+        res.status(500).json({ exito: false, mensaje: err.message });
+    }
 });
 
 app.post('/api/ordenes', async (req, res) => {
     try {
-        const nuevaO = {
-            ...req.body,
+        const vehiculoOid = parseObjectId(req.body.vehiculo_id);
+        if (!vehiculoOid) {
+            return res.status(400).json({ exito: false, mensaje: "Debes seleccionar un vehículo válido." });
+        }
+
+        const vehiculoDoc = await db.collection('vehiculos').findOne({ _id: vehiculoOid });
+        if (!vehiculoDoc) {
+            return res.status(404).json({ exito: false, mensaje: "El vehículo seleccionado no existe." });
+        }
+
+        let clienteOid = parseObjectId(req.body.cliente_id) || parseObjectId(vehiculoDoc.cliente_id);
+        if (!clienteOid) {
+            const primerCliente = await db.collection('clientes').findOne({});
+            clienteOid = primerCliente?._id || null;
+        }
+        if (!clienteOid) {
+            return res.status(400).json({ exito: false, mensaje: "No se pudo asociar un cliente válido a la orden." });
+        }
+
+        const folio = String(req.body.folio || '').trim();
+        if (!folio) {
+            return res.status(400).json({ exito: false, mensaje: "El folio es obligatorio." });
+        }
+
+        const doc = {
+            folio,
+            cliente_id: clienteOid,
+            vehiculo_id: vehiculoOid,
             estado: req.body.estado || "recibido",
-            mecanico_asignado: req.body.mecanico_asignado || "Sin asignar",
-            fecha: new Date()
+            fecha_ingreso: new Date(),
+            ...(req.body.descripcion ? { descripcion: String(req.body.descripcion).trim() } : {})
         };
-        const r = await db.collection('ordenes_servicio').insertOne(nuevaO);
+
+        if (req.body.mecanico_id && ObjectId.isValid(req.body.mecanico_id)) {
+            doc.mecanico_id = new ObjectId(req.body.mecanico_id);
+        }
+
+        const r = await db.collection('ordenes_servicio').insertOne(doc);
         res.status(201).json({ exito: true, id: r.insertedId });
-    } catch (err) { res.status(500).json({ exito: false, mensaje: err.message }); }
+    } catch (err) {
+        res.status(500).json({ exito: false, mensaje: err.message });
+    }
 });
 
 app.post('/api/empleados', async (req, res) => {
     try {
-        const r = await db.collection('empleados').insertOne(req.body);
+        const nombre = String(req.body.nombre || '').trim();
+        const puesto = String(req.body.puesto || '').trim();
+        const puestosValidos = ['mecanico', 'recepcion', 'gerente', 'refacciones'];
+
+        if (!nombre || !puestosValidos.includes(puesto)) {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "Nombre y puesto válido (mecanico, recepcion, gerente, refacciones) son obligatorios."
+            });
+        }
+
+        const doc = {
+            nombre,
+            puesto,
+            activo: req.body.activo !== undefined ? Boolean(req.body.activo) : true,
+            ...(req.body.telefono ? { telefono: String(req.body.telefono).replace(/\D/g, '') } : {}),
+            ...(Array.isArray(req.body.especialidades) ? { especialidades: req.body.especialidades } : {})
+        };
+
+        const r = await db.collection('empleados').insertOne(doc);
         res.status(201).json({ exito: true, id: r.insertedId });
-    } catch (err) { res.status(500).json({ exito: false, mensaje: err.message }); }
+    } catch (err) {
+        res.status(500).json({ exito: false, mensaje: err.message });
+    }
 });
 
 app.post('/api/refacciones', async (req, res) => {
     try {
+        const nombre = String(req.body.nombre || '').trim();
+        const sku = String(req.body.sku || `SKU-${Date.now()}`).trim();
+        const precioVenta = parseFloat(req.body.precio_venta ?? req.body.precio);
+        const stock = parseInt(req.body.stock, 10);
+
+        if (!nombre || !sku || Number.isNaN(precioVenta) || Number.isNaN(stock)) {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "SKU, nombre, precio de venta y stock son obligatorios."
+            });
+        }
+
         const doc = {
-            ...req.body,
-            precio: parseFloat(req.body.precio) || 0,
-            stock: parseInt(req.body.stock, 10) || 0
+            sku,
+            nombre,
+            precio_venta: precioVenta,
+            stock,
+            ...(req.body.marca ? { marca: String(req.body.marca).trim() } : {}),
+            ...(req.body.precio_costo !== undefined && req.body.precio_costo !== ''
+                ? { precio_costo: parseFloat(req.body.precio_costo) }
+                : {})
         };
+
         const r = await db.collection('refacciones').insertOne(doc);
         res.status(201).json({ exito: true, id: r.insertedId });
-    } catch (err) { res.status(500).json({ exito: false, mensaje: err.message }); }
+    } catch (err) {
+        res.status(500).json({ exito: false, mensaje: err.message });
+    }
 });
 
 app.post('/api/servicios', async (req, res) => {
     try {
-        const r = await db.collection('servicios').insertOne(req.body);
+        const codigo = String(req.body.codigo || `SRV-${Date.now()}`).trim();
+        const nombre = String(req.body.nombre || '').trim();
+        const precioBase = parseFloat(req.body.precio_base);
+        const categoria = String(req.body.categoria || 'mantenimiento').trim();
+
+        if (!codigo || !nombre || Number.isNaN(precioBase) || !categoria) {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "Código, nombre, precio base y categoría son obligatorios."
+            });
+        }
+
+        const doc = {
+            codigo,
+            nombre,
+            precio_base: precioBase,
+            categoria
+        };
+
+        const r = await db.collection('servicios').insertOne(doc);
         res.status(201).json({ exito: true, id: r.insertedId });
-    } catch (err) { res.status(500).json({ exito: false, mensaje: err.message }); }
+    } catch (err) {
+        res.status(500).json({ exito: false, mensaje: err.message });
+    }
 });
 
 // --- RUTAS PUT (UPDATE) ---
@@ -234,10 +356,7 @@ app.put('/api/clientes/:id', async (req, res) => {
         if (payload.telefono !== undefined) {
             const telefonoLimpio = String(payload.telefono).replace(/\D/g, '');
             if (!/^[0-9]{10}$/.test(telefonoLimpio)) {
-                return res.status(400).json({
-                    exito: false,
-                    mensaje: "El teléfono debe contener exactamente 10 dígitos numéricos."
-                });
+                return res.status(400).json({ exito: false, mensaje: "El teléfono debe contener exactamente 10 dígitos numéricos." });
             }
             payload.telefono = telefonoLimpio;
         }
@@ -251,8 +370,16 @@ app.put('/api/vehiculos/:id', async (req, res) => {
     try {
         const oid = parseObjectId(req.params.id);
         if (!oid) return res.status(400).json({ exito: false, mensaje: "ID inválido" });
+
         const payload = { ...req.body };
-        if (payload.año !== undefined) payload.año = parseInt(payload.año, 10) || 2020;
+        if (payload.cliente_id) {
+            const cliOid = parseObjectId(payload.cliente_id);
+            if (!cliOid) return res.status(400).json({ exito: false, mensaje: "cliente_id inválido" });
+            payload.cliente_id = cliOid;
+        }
+        if (payload.placa !== undefined) payload.placa = String(payload.placa).trim().toUpperCase();
+        if (payload.anio !== undefined) payload.anio = parseInt(payload.anio, 10) || 2020;
+
         const r = await db.collection('vehiculos').updateOne({ _id: oid }, { $set: payload });
         res.json({ exito: r.matchedCount > 0 });
     } catch (err) { res.status(500).json({ exito: false, mensaje: err.message }); }
@@ -262,7 +389,13 @@ app.put('/api/empleados/:id', async (req, res) => {
     try {
         const oid = parseObjectId(req.params.id);
         if (!oid) return res.status(400).json({ exito: false, mensaje: "ID inválido" });
-        const r = await db.collection('empleados').updateOne({ _id: oid }, { $set: req.body });
+
+        const payload = { ...req.body };
+        if (payload.nombre !== undefined) payload.nombre = String(payload.nombre).trim();
+        if (payload.puesto !== undefined) payload.puesto = String(payload.puesto).trim();
+        if (payload.telefono !== undefined) payload.telefono = String(payload.telefono).replace(/\D/g, '');
+
+        const r = await db.collection('empleados').updateOne({ _id: oid }, { $set: payload });
         res.json({ exito: r.matchedCount > 0 });
     } catch (err) { res.status(500).json({ exito: false, mensaje: err.message }); }
 });
@@ -271,7 +404,29 @@ app.put('/api/ordenes/:id', async (req, res) => {
     try {
         const oid = parseObjectId(req.params.id);
         if (!oid) return res.status(400).json({ exito: false, mensaje: "ID inválido" });
-        const r = await db.collection('ordenes_servicio').updateOne({ _id: oid }, { $set: req.body });
+
+        const payload = { ...req.body };
+        if (payload.mecanico_id !== undefined) {
+            if (payload.mecanico_id === '' || payload.mecanico_id === null) {
+                delete payload.mecanico_id;
+            } else {
+                const mecOid = parseObjectId(payload.mecanico_id);
+                if (!mecOid) return res.status(400).json({ exito: false, mensaje: "mecanico_id inválido" });
+                payload.mecanico_id = mecOid;
+            }
+        }
+        if (payload.vehiculo_id) {
+            const vehOid = parseObjectId(payload.vehiculo_id);
+            if (!vehOid) return res.status(400).json({ exito: false, mensaje: "vehiculo_id inválido" });
+            payload.vehiculo_id = vehOid;
+        }
+        if (payload.cliente_id) {
+            const cliOid = parseObjectId(payload.cliente_id);
+            if (!cliOid) return res.status(400).json({ exito: false, mensaje: "cliente_id inválido" });
+            payload.cliente_id = cliOid;
+        }
+
+        const r = await db.collection('ordenes_servicio').updateOne({ _id: oid }, { $set: payload });
         res.json({ exito: r.matchedCount > 0 });
     } catch (err) { res.status(500).json({ exito: false, mensaje: err.message }); }
 });
@@ -280,9 +435,12 @@ app.put('/api/refacciones/:id', async (req, res) => {
     try {
         const oid = parseObjectId(req.params.id);
         if (!oid) return res.status(400).json({ exito: false, mensaje: "ID inválido" });
+
         const payload = { ...req.body };
-        if (payload.precio !== undefined) payload.precio = parseFloat(payload.precio) || 0;
+        if (payload.precio_venta !== undefined) payload.precio_venta = parseFloat(payload.precio_venta) || 0;
+        if (payload.precio_costo !== undefined && payload.precio_costo !== '') payload.precio_costo = parseFloat(payload.precio_costo) || 0;
         if (payload.stock !== undefined) payload.stock = parseInt(payload.stock, 10) || 0;
+
         const r = await db.collection('refacciones').updateOne({ _id: oid }, { $set: payload });
         res.json({ exito: r.matchedCount > 0 });
     } catch (err) { res.status(500).json({ exito: false, mensaje: err.message }); }
@@ -292,7 +450,11 @@ app.put('/api/servicios/:id', async (req, res) => {
     try {
         const oid = parseObjectId(req.params.id);
         if (!oid) return res.status(400).json({ exito: false, mensaje: "ID inválido" });
-        const r = await db.collection('servicios').updateOne({ _id: oid }, { $set: req.body });
+
+        const payload = { ...req.body };
+        if (payload.precio_base !== undefined) payload.precio_base = parseFloat(payload.precio_base) || 0;
+
+        const r = await db.collection('servicios').updateOne({ _id: oid }, { $set: payload });
         res.json({ exito: r.matchedCount > 0 });
     } catch (err) { res.status(500).json({ exito: false, mensaje: err.message }); }
 });
