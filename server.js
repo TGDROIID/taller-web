@@ -21,6 +21,16 @@ const dbName = process.env.DB_NAME || 'taller_mecanico';
 let db;
 const PORT = process.env.PORT || 3000;
 
+const ESTADOS_ORDEN_VALIDOS = [
+    'recibido',
+    'diagnostico',
+    'en_reparacion',
+    'esperando_refaccion',
+    'terminado',
+    'entregado',
+    'cancelado'
+];
+
 function parseObjectId(id) {
     if (!ObjectId.isValid(id)) return null;
     return new ObjectId(id);
@@ -234,13 +244,16 @@ app.post('/api/ordenes', async (req, res) => {
             return res.status(400).json({ exito: false, mensaje: "El folio es obligatorio." });
         }
 
+        const estadoInicial = ESTADOS_ORDEN_VALIDOS.includes(req.body.estado) ? req.body.estado : "recibido";
+        const detalle = String(req.body.observaciones ?? req.body.descripcion ?? '').trim();
+
         const doc = {
             folio,
             cliente_id: clienteOid,
             vehiculo_id: vehiculoOid,
-            estado: req.body.estado || "recibido",
+            estado: estadoInicial,
             fecha_ingreso: new Date(),
-            ...(req.body.descripcion ? { descripcion: String(req.body.descripcion).trim() } : {})
+            ...(detalle ? { observaciones: detalle, descripcion: detalle } : {})
         };
 
         if (req.body.mecanico_id && ObjectId.isValid(req.body.mecanico_id)) {
@@ -405,30 +418,58 @@ app.put('/api/ordenes/:id', async (req, res) => {
         const oid = parseObjectId(req.params.id);
         if (!oid) return res.status(400).json({ exito: false, mensaje: "ID inválido" });
 
-        const payload = { ...req.body };
-        if (payload.mecanico_id !== undefined) {
-            if (payload.mecanico_id === '' || payload.mecanico_id === null) {
-                delete payload.mecanico_id;
-            } else {
-                const mecOid = parseObjectId(payload.mecanico_id);
-                if (!mecOid) return res.status(400).json({ exito: false, mensaje: "mecanico_id inválido" });
-                payload.mecanico_id = mecOid;
+        const payload = {};
+        if (req.body.folio !== undefined) payload.folio = String(req.body.folio).trim();
+        if (req.body.observaciones !== undefined) payload.observaciones = String(req.body.observaciones).trim();
+        if (req.body.descripcion !== undefined) payload.observaciones = String(req.body.descripcion).trim();
+
+        if (req.body.estado !== undefined) {
+            const estadoLimpio = String(req.body.estado).trim();
+            if (!ESTADOS_ORDEN_VALIDOS.includes(estadoLimpio)) {
+                return res.status(400).json({
+                    exito: false,
+                    mensaje: `Estado no válido. Usa uno de: ${ESTADOS_ORDEN_VALIDOS.join(', ')}`
+                });
+            }
+            payload.estado = estadoLimpio;
+            if (estadoLimpio === 'terminado' || estadoLimpio === 'entregado') {
+                payload.fecha_entrega = new Date();
             }
         }
-        if (payload.vehiculo_id) {
-            const vehOid = parseObjectId(payload.vehiculo_id);
+
+        if (req.body.mecanico_id !== undefined) {
+            if (req.body.mecanico_id === '' || req.body.mecanico_id === null) {
+                payload.mecanico_id = null;
+            } else {
+                const mecOid = parseObjectId(req.body.mecanico_id);
+                if (!mecOid) return res.status(400).json({ exito: false, mensaje: "mecanico_id inválido" });
+                payload.mecanico_id = mecOid;
+                if (!payload.estado) {
+                    const ordenActual = await db.collection('ordenes_servicio').findOne({ _id: oid });
+                    if (ordenActual && ordenActual.estado === 'recibido') {
+                        payload.estado = 'en_reparacion';
+                    }
+                }
+            }
+        }
+
+        if (req.body.vehiculo_id) {
+            const vehOid = parseObjectId(req.body.vehiculo_id);
             if (!vehOid) return res.status(400).json({ exito: false, mensaje: "vehiculo_id inválido" });
             payload.vehiculo_id = vehOid;
         }
-        if (payload.cliente_id) {
-            const cliOid = parseObjectId(payload.cliente_id);
+
+        if (req.body.cliente_id) {
+            const cliOid = parseObjectId(req.body.cliente_id);
             if (!cliOid) return res.status(400).json({ exito: false, mensaje: "cliente_id inválido" });
             payload.cliente_id = cliOid;
         }
 
         const r = await db.collection('ordenes_servicio').updateOne({ _id: oid }, { $set: payload });
         res.json({ exito: r.matchedCount > 0 });
-    } catch (err) { res.status(500).json({ exito: false, mensaje: err.message }); }
+    } catch (err) {
+        res.status(500).json({ exito: false, mensaje: err.message });
+    }
 });
 
 app.put('/api/refacciones/:id', async (req, res) => {
