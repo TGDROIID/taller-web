@@ -1,603 +1,1327 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AutoGest Pro - Sistema Integral de Taller Mecánico</title>
-    <style>
-        :root { --primary: #1e293b; --accent: #3b82f6; --success: #10b981; --warning: #f59e0b; --danger: #ef4444; --bg: #f4f6f9; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: var(--bg); color: #333; }
-        header { background-color: var(--primary); color: white; padding: 20px; text-align: center; }
-        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
-        .card { background: white; padding: 20px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
-        h2 { color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 0; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        ul { list-style-type: none; padding: 0; max-height: 350px; overflow-y: auto; }
-        li { background: #f8fafc; margin: 8px 0; padding: 12px; border-left: 4px solid var(--accent); border-radius: 4px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: all 0.2s; }
-        li:hover { background: #e2e8f0; }
-        li.seleccionado { border-left-color: var(--success); background: #ecfdf5; }
-        .info-content { flex-grow: 1; font-size: 14px; }
-        input, select, button { display: block; width: 100%; margin-bottom: 10px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; font-size: 14px; }
-        button { background-color: var(--accent); color: white; border: none; font-weight: bold; cursor: pointer; transition: background 0.2s; }
-        button:hover { background-color: #2563eb; }
-        .btn-eliminar { background-color: var(--danger); padding: 6px 10px; font-size: 12px; width: auto; }
-        .login-box { max-width: 400px; margin: 80px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-        .oculto { display: none !important; }
-        .user-info { display: flex; justify-content: space-between; align-items: center; background: #334155; color: white; padding: 10px 20px; }
-        .search-bar { margin-bottom: 15px; background: #e2e8f0; padding: 8px; border-radius: 6px; }
-        .mode-toggle { display: flex; gap: 10px; margin-bottom: 15px; }
-        .mode-toggle button { background: #cbd5e1; color: #333; }
-        .mode-toggle button.active { background: var(--accent); color: white; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoGest Pro - Sistema Integral de Taller Mecánico</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --header: #0f172a;
+      --subbar: #1e293b;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .oculto {
+      display: none !important;
+    }
+
+    /* LOGIN */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    .login-card h1 {
+      font-size: 1.4rem;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .login-hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.86rem;
+      text-align: center;
+      margin-top: 12px;
+      min-height: 20px;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      background: var(--header);
+      color: #fff;
+      padding: 18px 24px;
+      text-align: center;
+    }
+
+    .topbar p {
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .session-bar {
+      background: var(--subbar);
+      color: #f8fafc;
+      padding: 10px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .session-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* CONTAINER */
+    .container {
+      max-width: 1240px;
+      margin: 22px auto;
+      padding: 0 20px 40px;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .kpi-card span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .kpi-card strong {
+      display: block;
+      font-size: 1.5rem;
+      margin-top: 4px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .search-box {
+      flex: 1 1 320px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-header h2 {
+      font-size: 1.08rem;
+    }
+
+    .card-header small {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-row {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 12px;
+      cursor: pointer;
+    }
+
+    .item-row.selected {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .item-meta {
+      font-size: 0.84rem;
+      color: #475569;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-recibido {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .badge-en_proceso {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-terminado {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .order-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .order-controls select {
+      width: auto;
+      min-width: 165px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--header);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      z-index: 2000;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1500;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 22px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+  </style>
 </head>
 <body>
 
-    <!-- LOGIN -->
-    <div id="seccion-login" class="login-box">
-        <h2>🔐 Iniciar Sesión</h2>
-        <p style="font-size: 13px; color: #64748b;">Prueba: admin / 123</p>
-        <form id="form-login">
-            <input type="text" id="usuario" placeholder="Usuario" required>
-            <input type="password" id="password" placeholder="Contraseña" required>
-            <button type="submit">Entrar al Sistema</button>
-            <p id="error-login" style="color: red; font-size: 13px; text-align: center;"></p>
-        </form>
+  <!-- LOGIN -->
+  <section id="seccion-login" class="login-wrapper">
+    <form id="form-login" class="login-card">
+      <h1>🔒 Iniciar Sesión</h1>
+      <p class="login-hint">Acceso a AutoGest Pro · Prueba: <strong>admin</strong> / <strong>123</strong></p>
+      <div class="form-group">
+        <label for="login-usuario">Usuario</label>
+        <input id="login-usuario" type="text" placeholder="Ej. admin" required autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label for="login-password">Contraseña</label>
+        <input id="login-password" type="password" placeholder="••••••" required autocomplete="current-password" />
+      </div>
+      <button type="submit" class="btn-primary">Entrar al Sistema</button>
+      <div id="login-error" class="error-msg"></div>
+    </form>
+  </section>
+
+  <!-- PANEL ADMINISTRADOR -->
+  <section id="seccion-panel" class="oculto">
+    <header class="topbar">
+      <h1>🔧 AutoGest Pro - Taller Mecánico</h1>
+      <p>Panel Operativo y de Gestión · Conexión activa a MongoDB Atlas</p>
+    </header>
+
+    <div class="session-bar">
+      <div id="info-usuario">Usuario: —</div>
+      <div class="session-actions">
+        <button id="btn-abrir-password" type="button" class="btn-warning btn-sm">🔑 Contraseña</button>
+        <button id="btn-logout" type="button" class="btn-danger btn-sm">Cerrar Sesión</button>
+      </div>
     </div>
 
-    <!-- PANEL PRINCIPAL -->
-    <div id="seccion-panel" class="oculto">
-        <header>
-            <h1>🛠️ AutoGest Pro - Taller Mecánico</h1>
-            <p>Panel Operativo y de Gestión</p>
-        </header>
+    <main class="container">
+      <!-- KPIs -->
+      <div class="kpis">
+        <div class="kpi-card"><span>Clientes</span><strong id="kpi-clientes">0</strong></div>
+        <div class="kpi-card"><span>Vehículos</span><strong id="kpi-vehiculos">0</strong></div>
+        <div class="kpi-card"><span>Órdenes</span><strong id="kpi-ordenes">0</strong></div>
+        <div class="kpi-card"><span>Empleados</span><strong id="kpi-empleados">0</strong></div>
+        <div class="kpi-card"><span>Refacciones</span><strong id="kpi-refacciones">0</strong></div>
+      </div>
 
-        <div class="user-info">
-            <span id="saludo-usuario">Bienvenido</span>
-            <div style="display: flex; gap: 10px;">
-                <button onclick="abrirModalPassword()" style="background: var(--warning); padding: 5px 12px; margin: 0; width: auto;">🔑 Contraseña</button>
-                <button onclick="cerrarSesion()" style="background: var(--danger); padding: 5px 12px; margin: 0; width: auto;">Cerrar Sesión</button>
-            </div>
+      <!-- BUSCADOR Y PESTAÑAS -->
+      <div class="toolbar">
+        <div class="search-box">
+          <input id="buscador-global" type="search" placeholder="🔍 Buscar clientes, vehículos, órdenes, empleados o refacciones..." />
+        </div>
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="ordenes">Órdenes de Servicio</button>
+          <button type="button" class="tab-btn" data-tab="clientes-vehiculos">Clientes y Vehículos</button>
+          <button type="button" class="tab-btn" data-tab="personal-refacciones">Empleados y Refacciones</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: ÓRDENES -->
+      <div id="tab-ordenes" class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>📋 Órdenes de Servicio</h2>
+            <small>Asigna mecánico o cambia estado</small>
+          </div>
+          <div id="lista-ordenes" class="item-list"></div>
         </div>
 
-        <div class="container">
-            
-            <!-- BARRA DE BÚSQUEDA GLOBAL -->
-            <div class="card search-bar" id="contenedor-busqueda">
-                <input type="text" id="input-busqueda" placeholder="🔍 Buscar clientes, vehículos, órdenes o refacciones..." onkeyup="filtrarRegistros()" style="margin: 0;">
+        <div class="card">
+          <div class="card-header">
+            <h2>Crear Orden de Servicio</h2>
+            <small>Vincula un vehículo</small>
+          </div>
+          <form id="form-orden">
+            <div class="form-group">
+              <label for="orden-folio">Folio</label>
+              <input id="orden-folio" type="text" placeholder="Ej. #102" required />
             </div>
-
-            <!-- VISTA ADMINISTRADOR -->
-            <div id="vista-admin" class="oculto">
-                
-                <!-- CLIENTES -->
-                <div class="grid">
-                    <div class="card">
-                        <h2>👥 Clientes <span style="font-size: 12px; color: #64748b; font-weight: normal;">(Clic para editar)</span></h2>
-                        <ul id="lista-clientes">Cargando...</ul>
-                    </div>
-                    <div class="card">
-                        <div class="mode-toggle">
-                            <button type="button" id="tab-add-cliente" class="active" onclick="cambiarModoCliente('add')">➕ Añadir</button>
-                            <button type="button" id="tab-edit-cliente" onclick="cambiarModoCliente('edit')">✏️ Actualizar</button>
-                        </div>
-                        <h2 id="titulo-form-cliente" style="font-size: 16px;">Registrar Cliente</h2>
-                        <form id="form-cliente">
-                            <input type="hidden" id="edit-id-cliente">
-                            <input type="text" id="nombre-c" placeholder="Nombre(s)" required>
-                            <input type="text" id="apellidos-c" placeholder="Apellidos" required>
-                            <input type="text" id="telefono-c" placeholder="Teléfono" required>
-                            <input type="email" id="correo-c" placeholder="Correo" required>
-                            <button type="submit" id="btn-guardar-cliente">Guardar Cliente</button>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- VEHÍCULOS Y ÓRDENES -->
-                <div class="grid">
-                    <div class="card">
-                        <div class="mode-toggle">
-                            <button type="button" id="tab-add-vehiculo" class="active" onclick="cambiarModoVehiculo('add')">➕ Añadir</button>
-                            <button type="button" id="tab-edit-vehiculo" onclick="cambiarModoVehiculo('edit')">✏️ Actualizar</button>
-                        </div>
-                        <h2 id="titulo-form-vehiculo" style="font-size: 16px;">Registrar Vehículo</h2>
-                        <form id="form-vehiculo">
-                            <input type="hidden" id="edit-id-vehiculo">
-                            <input type="text" id="marca-v" placeholder="Marca" required>
-                            <input type="text" id="modelo-v" placeholder="Modelo" required>
-                            <input type="number" id="anio-v" placeholder="Año" required>
-                            <input type="text" id="placas-v" placeholder="Placas" required>
-                            <select id="cliente-v" required><option value="">Asignar a Cliente...</option></select>
-                            <button type="submit" id="btn-guardar-vehiculo">Guardar Vehículo</button>
-                        </form>
-                    </div>
-                    <div class="card">
-                        <h2>📋 Crear Orden de Servicio</h2>
-                        <form id="form-orden">
-                            <input type="text" id="folio-o" placeholder="Folio" required>
-                            <input type="text" id="desc-o" placeholder="Descripción del trabajo" required>
-                            <select id="vehiculo-o" required><option value="">Asignar a Vehículo...</option></select>
-                            <button type="submit">Generar Orden</button>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- EMPLEADOS Y REFACCIONES -->
-                <div class="grid">
-                    <div class="card">
-                        <div class="mode-toggle">
-                            <button type="button" id="tab-add-emp" class="active" onclick="cambiarModoEmpleado('add')">➕ Añadir</button>
-                            <button type="button" id="tab-edit-emp" onclick="cambiarModoEmpleado('edit')">✏️ Actualizar</button>
-                        </div>
-                        <h2 id="titulo-form-empleado" style="font-size: 16px;">Registrar Empleado</h2>
-                        <form id="form-empleado">
-                            <input type="hidden" id="edit-id-empleado">
-                            <input type="text" id="nombre-e" placeholder="Nombre completo" required>
-                            <select id="puesto-e" required>
-                                <option value="">Puesto...</option>
-                                <option value="mecanico">Mecánico</option>
-                                <option value="recepcion">Recepción</option>
-                                <option value="gerente">Gerente</option>
-                            </select>
-                            <input type="text" id="telefono-e" placeholder="Teléfono" required>
-                            <button type="submit" id="btn-guardar-empleado">Guardar Empleado</button>
-                        </form>
-                    </div>
-                    <div class="card">
-                        <div class="mode-toggle">
-                            <button type="button" id="tab-add-ref" class="active" onclick="cambiarModoRef('add')">➕ Añadir</button>
-                            <button type="button" id="tab-edit-ref" onclick="cambiarModoRef('edit')">✏️ Actualizar</button>
-                        </div>
-                        <h2 id="titulo-form-refaccion" style="font-size: 16px;">Registrar Refacción</h2>
-                        <form id="form-refaccion">
-                            <input type="hidden" id="edit-id-refaccion">
-                            <input type="text" id="nombre-r" placeholder="Nombre" required>
-                            <input type="number" step="0.01" id="precio-r" placeholder="Precio ($)" required>
-                            <input type="number" id="stock-r" placeholder="Stock" required>
-                            <button type="submit" id="btn-guardar-refaccion">Guardar Refacción</button>
-                        </form>
-                    </div>
-                </div>
+            <div class="form-group">
+              <label for="orden-descripcion">Descripción del trabajo</label>
+              <textarea id="orden-descripcion" rows="3" placeholder="Detalle del servicio o diagnóstico..." required></textarea>
             </div>
-
-            <!-- VISTA MECÁNICO -->
-            <div id="vista-mecanico" class="oculto">
-                <div class="card">
-                    <h2>👨‍🔧 Órdenes Asignadas</h2>
-                    <ul id="lista-ordenes-mecanico">Cargando órdenes...</ul>
-                </div>
+            <div class="form-group">
+              <label for="orden-vehiculo">Vehículo</label>
+              <select id="orden-vehiculo" required>
+                <option value="">Seleccionar vehículo...</option>
+              </select>
             </div>
-
-            <!-- VISTA CLIENTE -->
-            <div id="vista-cliente" class="oculto">
-                <div class="card" style="border-left: 5px solid var(--success);">
-                    <h2>🚗 Estado de mis Vehículos y Órdenes</h2>
-                    <ul id="lista-vehiculos-cliente">Consultando...</ul>
-                </div>
-            </div>
-
-            <!-- LISTAS GENERALES -->
-            <div id="seccion-listas-generales">
-                <div class="card">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <h2>🚗 Vehículos Registrados <span style="font-size: 12px; color: #64748b; font-weight: normal;">(Clic para editar)</span></h2>
-                        <button class="btn-eliminar" onclick="abrirSelectorEliminar('vehiculos')" style="width: auto;">🗑️ Eliminar</button>
-                    </div>
-                    <ul id="lista-vehiculos">Cargando...</ul>
-                </div>
-
-                <div class="card">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <h2>📋 Órdenes de Servicio Activas</h2>
-                        <button class="btn-eliminar" onclick="abrirSelectorEliminar('ordenes')" style="width: auto;">🗑️ Eliminar</button>
-                    </div>
-                    <ul id="lista-ordenes">Cargando...</ul>
-                </div>
-
-                <div class="grid">
-                    <div class="card">
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <h2>👨‍🔧 Empleados <span style="font-size: 12px; color: #64748b; font-weight: normal;">(Clic para editar)</span></h2>
-                            <button class="btn-eliminar" onclick="abrirSelectorEliminar('empleados')" style="width: auto;">🗑️ Eliminar</button>
-                        </div>
-                        <ul id="lista-empleados">Cargando...</ul>
-                    </div>
-                    <div class="card">
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <h2>⚙️ Refacciones <span style="font-size: 12px; color: #64748b; font-weight: normal;">(Clic para editar)</span></h2>
-                            <button class="btn-eliminar" onclick="abrirSelectorEliminar('refacciones')" style="width: auto;">🗑️ Eliminar</button>
-                        </div>
-                        <ul id="lista-refacciones">Cargando...</ul>
-                    </div>
-                </div>
-            </div>
-
+            <button type="submit" class="btn-primary">Generar Orden</button>
+          </form>
         </div>
-    </div>
+      </div>
 
-    <!-- MODAL CAMBIAR CONTRASEÑA -->
-    <div id="modal-password" class="oculto" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000;">
-        <div class="card" style="width: 100%; max-width: 380px; margin: 0; border-left: 5px solid var(--warning);">
-            <h2>🔑 Actualizar Contraseña</h2>
-            <form id="form-modal-pass">
-                <input type="password" id="nueva-pass-modal" placeholder="Nueva contraseña" required style="margin-top: 15px;">
-                <div style="display: flex; gap: 10px; margin-top: 10px;">
-                    <button type="submit" style="background: var(--warning);">Guardar</button>
-                    <button type="button" onclick="cerrarModalPassword()" style="background: #64748b;">Cancelar</button>
-                </div>
+      <!-- TAB 2: CLIENTES Y VEHÍCULOS -->
+      <div id="tab-clientes-vehiculos" class="grid-2 oculto">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2>👥 Clientes</h2>
+              <small>Clic para seleccionar o editar</small>
+            </div>
+            <div id="lista-clientes" class="item-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>🚗 Vehículos Registrados</h2>
+              <small>Clic para seleccionar o editar</small>
+            </div>
+            <div id="lista-vehiculos" class="item-list"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 id="titulo-form-cliente">Registrar Cliente</h2>
+              <small id="estado-cliente">Modo: Añadir</small>
+            </div>
+            <div class="mode-switch">
+              <button type="button" id="modo-cliente-add" class="btn-primary btn-sm">+ Añadir</button>
+              <button type="button" id="modo-cliente-edit" class="btn-secondary btn-sm">✏️ Actualizar</button>
+            </div>
+            <form id="form-cliente">
+              <div class="form-group">
+                <label for="cliente-nombre">Nombre(s)</label>
+                <input id="cliente-nombre" type="text" placeholder="Nombre(s)" required />
+              </div>
+              <div class="form-group">
+                <label for="cliente-apellidos">Apellidos</label>
+                <input id="cliente-apellidos" type="text" placeholder="Apellidos" required />
+              </div>
+              <div class="form-group">
+                <label for="cliente-telefono">Teléfono</label>
+                <input id="cliente-telefono" type="text" placeholder="Teléfono" required />
+              </div>
+              <div class="form-group">
+                <label for="cliente-correo">Correo</label>
+                <input id="cliente-correo" type="email" placeholder="correo@ejemplo.com" required />
+              </div>
+              <button type="submit" id="btn-guardar-cliente" class="btn-primary">Guardar Cliente</button>
             </form>
-        </div>
-    </div>
+          </div>
 
-    <!-- MODAL SELECCIONAR PARA ELIMINAR -->
-    <div id="modal-eliminar" class="oculto" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000;">
-        <div class="card" style="width: 100%; max-width: 380px; margin: 0; border-left: 5px solid var(--danger);">
-            <h2 style="font-size: 16px;">🗑️ Seleccionar elemento a eliminar</h2>
-            <select id="select-item-eliminar" style="margin-top: 15px;">
-                <option value="">Seleccione...</option>
-            </select>
-            <div style="display: flex; gap: 10px; margin-top: 10px;">
-                <button type="button" onclick="ejecutarEliminacionSeleccionada()" style="background: var(--danger);">Eliminar Definitivamente</button>
-                <button type="button" onclick="cerrarModalEliminar()" style="background: #64748b;">Cancelar</button>
+          <div class="card">
+            <div class="card-header">
+              <h2 id="titulo-form-vehiculo">Registrar Vehículo</h2>
+              <small id="estado-vehiculo">Modo: Añadir</small>
             </div>
+            <div class="mode-switch">
+              <button type="button" id="modo-vehiculo-add" class="btn-primary btn-sm">+ Añadir</button>
+              <button type="button" id="modo-vehiculo-edit" class="btn-secondary btn-sm">✏️ Actualizar</button>
+            </div>
+            <form id="form-vehiculo">
+              <div class="form-group">
+                <label for="vehiculo-marca">Marca</label>
+                <input id="vehiculo-marca" type="text" placeholder="Ej. Nissan" required />
+              </div>
+              <div class="form-group">
+                <label for="vehiculo-modelo">Modelo</label>
+                <input id="vehiculo-modelo" type="text" placeholder="Ej. Versa" required />
+              </div>
+              <div class="form-group">
+                <label for="vehiculo-anio">Año</label>
+                <input id="vehiculo-anio" type="number" placeholder="Ej. 2022" required />
+              </div>
+              <div class="form-group">
+                <label for="vehiculo-placas">Placas</label>
+                <input id="vehiculo-placas" type="text" placeholder="Ej. YKZ-451-B" required />
+              </div>
+              <div class="form-group">
+                <label for="vehiculo-cliente">Asignar a Cliente</label>
+                <select id="vehiculo-cliente" required>
+                  <option value="">Seleccionar cliente...</option>
+                </select>
+              </div>
+              <button type="submit" id="btn-guardar-vehiculo" class="btn-primary">Guardar Vehículo</button>
+            </form>
+          </div>
         </div>
-    </div>
+      </div>
 
-    <script>
-        let datosGlobales = { clientes: [], vehiculos: [], ordenes: [], empleados: [], refacciones: [] };
-        let usuarioLogueado = null;
-        let coleccionActualEliminar = '';
+      <!-- TAB 3: EMPLEADOS Y REFACCIONES -->
+      <div id="tab-personal-refacciones" class="grid-2 oculto">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2>👷 Empleados</h2>
+              <small>Clic para seleccionar o editar</small>
+            </div>
+            <div id="lista-empleados" class="item-list"></div>
+          </div>
 
-        document.getElementById('form-login').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const usuario = document.getElementById('usuario').value;
-            const password = document.getElementById('password').value;
+          <div class="card">
+            <div class="card-header">
+              <h2>⚙️ Refacciones</h2>
+              <small>Clic para seleccionar o editar</small>
+            </div>
+            <div id="lista-refacciones" class="item-list"></div>
+          </div>
+        </div>
 
-            try {
-                const res = await fetch('/api/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ usuario, password })
-                });
-                const data = await res.json();
-                if (data.exito) {
-                    usuarioLogueado = data;
-                    document.getElementById('seccion-login').classList.add('oculto');
-                    document.getElementById('seccion-panel').classList.remove('oculto');
-                    document.getElementById('saludo-usuario').innerText = `Usuario: ${data.nombre} (${data.rol.toUpperCase()})`;
-                    aplicarPermisosRol(data.rol);
-                    cargarDatos();
-                } else {
-                    document.getElementById('error-login').innerText = data.mensaje;
-                }
-            } catch (err) {
-                document.getElementById('error-login').innerText = 'Error de conexión.';
-            }
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2 id="titulo-form-empleado">Registrar Empleado</h2>
+              <small id="estado-empleado">Modo: Añadir</small>
+            </div>
+            <div class="mode-switch">
+              <button type="button" id="modo-empleado-add" class="btn-primary btn-sm">+ Añadir</button>
+              <button type="button" id="modo-empleado-edit" class="btn-secondary btn-sm">✏️ Actualizar</button>
+            </div>
+            <form id="form-empleado">
+              <div class="form-group">
+                <label for="empleado-nombre">Nombre completo</label>
+                <input id="empleado-nombre" type="text" placeholder="Nombre completo" required />
+              </div>
+              <div class="form-group">
+                <label for="empleado-puesto">Puesto</label>
+                <select id="empleado-puesto" required>
+                  <option value="">Puesto...</option>
+                  <option value="gerente">Gerente</option>
+                  <option value="mecanico">Mecánico</option>
+                  <option value="recepcion">Recepción</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="empleado-telefono">Teléfono</label>
+                <input id="empleado-telefono" type="text" placeholder="Teléfono" required />
+              </div>
+              <button type="submit" id="btn-guardar-empleado" class="btn-primary">Guardar Empleado</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 id="titulo-form-refaccion">Registrar Refacción</h2>
+              <small id="estado-refaccion">Modo: Añadir</small>
+            </div>
+            <div class="mode-switch">
+              <button type="button" id="modo-refaccion-add" class="btn-primary btn-sm">+ Añadir</button>
+              <button type="button" id="modo-refaccion-edit" class="btn-secondary btn-sm">✏️ Actualizar</button>
+            </div>
+            <form id="form-refaccion">
+              <div class="form-group">
+                <label for="refaccion-nombre">Nombre</label>
+                <input id="refaccion-nombre" type="text" placeholder="Ej. Balatas delanteras" required />
+              </div>
+              <div class="form-group">
+                <label for="refaccion-precio">Precio ($)</label>
+                <input id="refaccion-precio" type="number" step="0.01" placeholder="0.00" required />
+              </div>
+              <div class="form-group">
+                <label for="refaccion-stock">Stock</label>
+                <input id="refaccion-stock" type="number" placeholder="0" required />
+              </div>
+              <button type="submit" id="btn-guardar-refaccion" class="btn-primary">Guardar Refacción</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- MODAL CAMBIAR CONTRASEÑA -->
+  <div id="modal-password" class="modal-backdrop oculto">
+    <form id="form-password" class="modal-card">
+      <h3>🔑 Cambiar Contraseña</h3>
+      <div class="form-group" style="margin-top:12px;">
+        <label for="nueva-password">Nueva contraseña</label>
+        <input id="nueva-password" type="password" placeholder="Escribe la nueva contraseña" required />
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btn-cancelar-password" class="btn-secondary">Cancelar</button>
+        <button type="submit" class="btn-primary" style="width:auto;">Guardar</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast oculto"></div>
+
+  <script>
+    const state = {
+      user: null,
+      clientes: [],
+      vehiculos: [],
+      ordenes: [],
+      empleados: [],
+      refacciones: [],
+      selected: {
+        clienteId: null,
+        vehiculoId: null,
+        empleadoId: null,
+        refaccionId: null
+      },
+      mode: {
+        cliente: 'add',
+        vehiculo: 'add',
+        empleado: 'add',
+        refaccion: 'add'
+      },
+      search: ''
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('oculto');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('oculto'), 2800);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function api(url, options = {}) {
+      const res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+        ...options
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.mensaje || data.error || 'Error en la solicitud');
+      }
+      return data;
+    }
+
+    // --- LOGIN & SESIÓN ---
+    $('form-login').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('login-error').textContent = '';
+      const usuario = $('login-usuario').value.trim();
+      const password = $('login-password').value;
+
+      try {
+        const data = await api('/api/login', {
+          method: 'POST',
+          body: JSON.stringify({ usuario, password })
         });
+        state.user = data;
+        sessionStorage.setItem('autogest_user', JSON.stringify(data));
+        enterPanel();
+      } catch (err) {
+        $('login-error').textContent = err.message || 'Usuario o contraseña incorrectos';
+      }
+    });
 
-        function aplicarPermisosRol(rol) {
-            document.getElementById('vista-admin').classList.add('oculto');
-            document.getElementById('vista-mecanico').classList.add('oculto');
-            document.getElementById('vista-cliente').classList.add('oculto');
-            document.getElementById('seccion-listas-generales').classList.remove('oculto');
-            document.getElementById('contenedor-busqueda').classList.remove('oculto');
+    $('btn-logout').addEventListener('click', () => {
+      sessionStorage.removeItem('autogest_user');
+      state.user = null;
+      $('seccion-panel').classList.add('oculto');
+      $('seccion-login').classList.remove('oculto');
+      $('form-login').reset();
+    });
 
-            if (rol === 'administrador') {
-                document.getElementById('vista-admin').classList.remove('oculto');
-            } else if (rol === 'mecanico') {
-                document.getElementById('vista-mecanico').classList.remove('oculto');
-            } else if (rol === 'cliente') {
-                document.getElementById('vista-cliente').classList.remove('oculto');
-                document.getElementById('seccion-listas-generales').classList.add('oculto');
-                document.getElementById('contenedor-busqueda').classList.add('oculto');
-            }
-        }
+    function enterPanel() {
+      $('seccion-login').classList.add('oculto');
+      $('seccion-panel').classList.remove('oculto');
+      $('info-usuario').textContent = `Usuario: ${state.user.nombre} (${String(state.user.rol || '').toUpperCase()})`;
+      loadAllData();
+    }
 
-        function cerrarSesion() {
-            usuarioLogueado = null;
-            document.getElementById('seccion-panel').classList.add('oculto');
-            document.getElementById('seccion-login').classList.remove('oculto');
-            document.getElementById('form-login').reset();
-        }
+    // --- MODAL CONTRASEÑA ---
+    $('btn-abrir-password').addEventListener('click', () => {
+      $('form-password').reset();
+      $('modal-password').classList.remove('oculto');
+    });
 
-        function abrirModalPassword() { document.getElementById('modal-password').classList.remove('oculto'); document.getElementById('nueva-pass-modal').value = ''; }
-        function cerrarModalPassword() { document.getElementById('modal-password').classList.add('oculto'); }
+    $('btn-cancelar-password').addEventListener('click', () => {
+      $('modal-password').classList.add('oculto');
+    });
 
-        // Modos de formularios (Añadir / Actualizar)
-        function cambiarModoCliente(modo) {
-            if (modo === 'add') {
-                document.getElementById('edit-id-cliente').value = '';
-                document.getElementById('form-cliente').reset();
-                document.getElementById('titulo-form-cliente').innerText = "Registrar Cliente";
-                document.getElementById('btn-guardar-cliente').innerText = "Guardar Cliente";
-                document.getElementById('tab-add-cliente').classList.add('active');
-                document.getElementById('tab-edit-cliente').classList.remove('active');
-            } else {
-                document.getElementById('tab-edit-cliente').classList.add('active');
-                document.getElementById('tab-add-cliente').classList.remove('active');
-            }
-        }
-
-        function cambiarModoVehiculo(modo) {
-            if (modo === 'add') {
-                document.getElementById('edit-id-vehiculo').value = '';
-                document.getElementById('form-vehiculo').reset();
-                document.getElementById('titulo-form-vehiculo').innerText = "Registrar Vehículo";
-                document.getElementById('btn-guardar-vehiculo').innerText = "Guardar Vehículo";
-                document.getElementById('tab-add-vehiculo').classList.add('active');
-                document.getElementById('tab-edit-vehiculo').classList.remove('active');
-            } else {
-                document.getElementById('tab-edit-vehiculo').classList.add('active');
-                document.getElementById('tab-add-vehiculo').classList.remove('active');
-            }
-        }
-
-        function cambiarModoEmpleado(modo) {
-            if (modo === 'add') {
-                document.getElementById('edit-id-empleado').value = '';
-                document.getElementById('form-empleado').reset();
-                document.getElementById('titulo-form-empleado').innerText = "Registrar Empleado";
-                document.getElementById('btn-guardar-empleado').innerText = "Guardar Empleado";
-                document.getElementById('tab-add-emp').classList.add('active');
-                document.getElementById('tab-edit-emp').classList.remove('active');
-            } else {
-                document.getElementById('tab-edit-emp').classList.add('active');
-                document.getElementById('tab-add-emp').classList.remove('active');
-            }
-        }
-
-        function cambiarModoRef(modo) {
-            if (modo === 'add') {
-                document.getElementById('edit-id-refaccion').value = '';
-                document.getElementById('form-refaccion').reset();
-                document.getElementById('titulo-form-refaccion').innerText = "Registrar Refacción";
-                document.getElementById('btn-guardar-refaccion').innerText = "Guardar Refacción";
-                document.getElementById('tab-add-ref').classList.add('active');
-                document.getElementById('tab-edit-ref').classList.remove('active');
-            } else {
-                document.getElementById('tab-edit-ref').classList.add('active');
-                document.getElementById('tab-add-ref').classList.remove('active');
-            }
-        }
-
-        // Preparar edición interactiva por tarjeta
-        function prepararEdicionCliente(id, nombre, apellidos, telefono, correo) {
-            cambiarModoCliente('edit');
-            document.getElementById('edit-id-cliente').value = id;
-            document.getElementById('nombre-c').value = nombre;
-            document.getElementById('apellidos-c').value = apellidos;
-            document.getElementById('telefono-c').value = telefono;
-            document.getElementById('correo-c').value = correo;
-            document.getElementById('titulo-form-cliente').innerText = "Actualizar Cliente";
-            document.getElementById('btn-guardar-cliente').innerText = "Actualizar Cambios";
-            document.querySelectorAll('#lista-clientes li').forEach(li => li.classList.remove('seleccionado'));
-            event.currentTarget.classList.add('seleccionado');
-        }
-
-        function prepararEdicionVehiculo(id, marca, modelo, año, placas, cliente_id) {
-            cambiarModoVehiculo('edit');
-            document.getElementById('edit-id-vehiculo').value = id;
-            document.getElementById('marca-v').value = marca;
-            document.getElementById('modelo-v').value = modelo;
-            document.getElementById('anio-v').value = año;
-            document.getElementById('placas-v').value = placas;
-            document.getElementById('cliente-v').value = cliente_id;
-            document.getElementById('titulo-form-vehiculo').innerText = "Actualizar Vehículo";
-            document.getElementById('btn-guardar-vehiculo').innerText = "Actualizar Cambios";
-            document.querySelectorAll('#lista-vehiculos li').forEach(li => li.classList.remove('seleccionado'));
-            event.currentTarget.classList.add('seleccionado');
-        }
-
-        function prepararEdicionEmpleado(id, nombre, puesto, telefono) {
-            cambiarModoEmpleado('edit');
-            document.getElementById('edit-id-empleado').value = id;
-            document.getElementById('nombre-e').value = nombre;
-            document.getElementById('puesto-e').value = puesto;
-            document.getElementById('telefono-e').value = telefono;
-            document.getElementById('titulo-form-empleado').innerText = "Actualizar Empleado";
-            document.getElementById('btn-guardar-empleado').innerText = "Actualizar Cambios";
-            document.querySelectorAll('#lista-empleados li').forEach(li => li.classList.remove('seleccionado'));
-            event.currentTarget.classList.add('seleccionado');
-        }
-
-        function prepararEdicionRefaccion(id, nombre, precio, stock) {
-            cambiarModoRef('edit');
-            document.getElementById('edit-id-refaccion').value = id;
-            document.getElementById('nombre-r').value = nombre;
-            document.getElementById('precio-r').value = precio;
-            document.getElementById('stock-r').value = stock;
-            document.getElementById('titulo-form-refaccion').innerText = "Actualizar Refacción";
-            document.getElementById('btn-guardar-refaccion').innerText = "Actualizar Cambios";
-            document.querySelectorAll('#lista-refacciones li').forEach(li => li.classList.remove('seleccionado'));
-            event.currentTarget.classList.add('seleccionado');
-        }
-
-        // Selector para Eliminar
-        function abrirSelectorEliminar(coleccion) {
-            coleccionActualEliminar = coleccion;
-            const select = document.getElementById('select-item-eliminar');
-            select.innerHTML = '<option value="">Seleccione el registro...</option>';
-            const lista = datosGlobales[coleccion] || [];
-            lista.forEach(item => {
-                let txt = item.nombre ? `${item.nombre} ${item.apellidos || ''}` : (item.folio ? `Folio #${item.folio}` : (item.marca ? `${item.marca} ${item.modelo} (${item.placas})` : item._id));
-                select.innerHTML += `<option value="${item._id}">${txt}</option>`;
-            });
-            document.getElementById('modal-eliminar').classList.remove('oculto');
-        }
-        function cerrarModalEliminar() { document.getElementById('modal-eliminar').classList.add('oculto'); }
-
-        async function ejecutarEliminacionSeleccionada() {
-            const id = document.getElementById('select-item-eliminar').value;
-            if (!id) return alert("Seleccione un elemento.");
-            if (!confirm("¿Seguro de eliminar este registro?")) return;
-            await fetch(`/api/${coleccionActualEliminar}/${id}`, { method: 'DELETE' });
-            alert("Eliminado con éxito.");
-            cerrarModalEliminar();
-            cargarDatos();
-        }
-
-        async function cargarDatos() {
-            const [resC, resV, resO, resE, resR] = await Promise.all([
-                fetch('/api/clientes').then(r => r.json()),
-                fetch('/api/vehiculos').then(r => r.json()),
-                fetch('/api/ordenes').then(r => r.json()),
-                fetch('/api/empleados').then(r => r.json()),
-                fetch('/api/refacciones').then(r => r.json())
-            ]);
-            datosGlobales = { clientes: resC, vehiculos: resV, ordenes: resO, empleados: resE, refacciones: resR };
-            renderizarListas(datosGlobales);
-        }
-
-        function renderizarListas({ clientes, vehiculos, ordenes, empleados, refacciones }) {
-            // Clientes
-            const listaC = document.getElementById('lista-clientes');
-            const selectC = document.getElementById('cliente-v');
-            listaC.innerHTML = clientes.length === 0 ? '<li>No hay clientes.</li>' : '';
-            selectC.innerHTML = '<option value="">Asignar a Cliente...</option>';
-            clientes.forEach(c => {
-                listaC.innerHTML += `<li onclick="prepararEdicionCliente('${c._id}', '${c.nombre}', '${c.apellidos}', '${c.telefono}', '${c.correo}')">
-                    <div class="info-content">👤 <strong>${c.nombre} ${c.apellidos}</strong><br>📞 ${c.telefono} | ✉️ ${c.correo}</div>
-                </li>`;
-                selectC.innerHTML += `<option value="${c._id}">${c.nombre} ${c.apellidos}</option>`;
-            });
-
-            // Vehículos
-            const listaV = document.getElementById('lista-vehiculos');
-            const selectV = document.getElementById('vehiculo-o');
-            listaV.innerHTML = vehiculos.length === 0 ? '<li>No hay vehículos.</li>' : '';
-            selectV.innerHTML = '<option value="">Asignar a Vehículo...</option>';
-            vehiculos.forEach(v => {
-                listaV.innerHTML += `<li onclick="prepararEdicionVehiculo('${v._id}', '${v.marca}', '${v.modelo}', '${v.año}', '${v.placas}', '${v.cliente_id || ''}')">
-                    <div class="info-content">🚗 <strong>${v.marca} ${v.modelo}</strong> (${v.año}) - Placas: ${v.placas}</div>
-                </li>`;
-                selectV.innerHTML += `<option value="${v._id}">${v.marca} ${v.modelo} (${v.placas})</option>`;
-            });
-
-            // Órdenes
-            const listaO = document.getElementById('lista-ordenes');
-            const listaOMec = document.getElementById('lista-ordenes-mecanico');
-            listaO.innerHTML = ordenes.length === 0 ? '<li>No hay órdenes.</li>' : '';
-            if(listaOMec) listaOMec.innerHTML = '';
-
-            const mecanicos = empleados.filter(e => e.puesto === 'mecanico');
-
-            ordenes.forEach(o => {
-                let optionsMec = '<option value="">Asignar mecánico...</option>';
-                mecanicos.forEach(m => {
-                    let sel = o.mecanico_asignado === m.nombre ? 'selected' : '';
-                    optionsMec += `<option value="${m.nombre}" ${sel}>${m.nombre}</option>`;
-                });
-
-                const htmlItem = `<li>
-                    <div class="info-content">🔧 <strong>Folio #${o.folio}</strong> - Estado: <b>${o.estado}</b><br>📝 ${o.descripcion}<br>👨‍🔧 Mecánico: <b>${o.mecanico_asignado || 'Sin asignar'}</b></div>
-                    <div class="action-buttons" style="display: flex; flex-direction: column; gap:4px;">
-                        <select onchange="asignarMecanico('${o._id}', this.value)" style="font-size:11px; padding:2px;">${optionsMec}</select>
-                        <button class="btn-editar" style="background:var(--success); font-size:11px; width:auto;" onclick="cambiarEstadoOrden('${o._id}', 'terminado')">Marcar Terminado</button>
-                    </div>
-                </li>`;
-
-                listaO.innerHTML += htmlItem;
-                if(listaOMec) listaOMec.innerHTML += htmlItem;
-            });
-
-            // Empleados
-            const listaE = document.getElementById('lista-empleados');
-            listaE.innerHTML = empleados.length === 0 ? '<li>No hay empleados.</li>' : '';
-            empleados.forEach(e => {
-                listaE.innerHTML += `<li onclick="prepararEdicionEmpleado('${e._id}', '${e.nombre}', '${e.puesto}', '${e.telefono}')">
-                    <div class="info-content">👨‍🔧 <strong>${e.nombre}</strong><br>💼 Puesto: ${e.puesto} | 📞 ${e.telefono}</div>
-                </li>`;
-            });
-
-            // Refacciones
-            const listaR = document.getElementById('lista-refacciones');
-            listaR.innerHTML = refacciones.length === 0 ? '<li>No hay refacciones.</li>' : '';
-            refacciones.forEach(r => {
-                listaR.innerHTML += `<li onclick="prepararEdicionRefaccion('${r._id}', '${r.nombre}', '${r.precio}', '${r.stock}')">
-                    <div class="info-content">⚙️ <strong>${r.nombre}</strong> - $${r.precio} (Stock: ${r.stock})</div>
-                </li>`;
-            });
-
-            // Vista Cliente
-            const listaVC = document.getElementById('lista-vehiculos-cliente');
-            if(listaVC) {
-                listaVC.innerHTML = ordenes.length === 0 ? '<li>No hay órdenes asociadas.</li>' : '';
-                ordenes.forEach(o => {
-                    listaVC.innerHTML += `<li><div>🚗 Orden <b>#${o.folio}</b> - Estado actual: <b style="color:var(--accent);">${o.estado.toUpperCase()}</b><br>📝 ${o.descripcion}</div></li>`;
-                });
-            }
-        }
-
-        function filtrarRegistros() {
-            const texto = document.getElementById('input-busqueda').value.toLowerCase();
-            renderizarListas({
-                clientes: datosGlobales.clientes.filter(c => `${c.nombre} ${c.apellidos} ${c.correo}`.toLowerCase().includes(texto)),
-                vehiculos: datosGlobales.vehiculos.filter(v => `${v.marca} ${v.modelo} ${v.placas}`.toLowerCase().includes(texto)),
-                ordenes: datosGlobales.ordenes.filter(o => `${o.folio} ${o.descripcion} ${o.mecanico_asignado}`.toLowerCase().includes(texto)),
-                empleados: datosGlobales.empleados.filter(e => `${e.nombre} ${e.puesto}`.toLowerCase().includes(texto)),
-                refacciones: datosGlobales.refacciones.filter(r => `${r.nombre}`.toLowerCase().includes(texto))
-            });
-        }
-
-        async function cambiarEstadoOrden(id, estado) {
-            await fetch(`/api/ordenes/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ estado }) });
-            cargarDatos();
-        }
-
-        async function asignarMecanico(id, mecanico) {
-            await fetch(`/api/ordenes/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mecanico_asignado: mecanico, estado: 'en_reparacion' }) });
-            cargarDatos();
-        }
-
-        // --- FORMULARIOS DE ENVÍO Y ACTUALIZACIÓN ---
-
-        document.getElementById('form-cliente').addEventListener('submit', async e => {
-            e.preventDefault();
-            const id = document.getElementById('edit-id-cliente').value;
-            const datos = { nombre: document.getElementById('nombre-c').value, apellidos: document.getElementById('apellidos-c').value, telefono: document.getElementById('telefono-c').value, correo: document.getElementById('correo-c').value };
-            await fetch(id ? `/api/clientes/${id}` : '/api/clientes', { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
-            alert(id ? "¡Cliente actualizado!" : "¡Cliente registrado!");
-            cambiarModoCliente('add');
-            cargarDatos();
+    $('form-password').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nuevaPassword = $('nueva-password').value.trim();
+      if (!nuevaPassword || !state.user?.id) return;
+      try {
+        await api(`/api/usuarios/${state.user.id}/password`, {
+          method: 'PUT',
+          body: JSON.stringify({ nuevaPassword })
         });
+        $('modal-password').classList.add('oculto');
+        showToast('Contraseña actualizada');
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
 
-        document.getElementById('form-vehiculo').addEventListener('submit', async e => {
-            e.preventDefault();
-            const id = document.getElementById('edit-id-vehiculo').value;
-            const datos = { marca: document.getElementById('marca-v').value, modelo: document.getElementById('modelo-v').value, año: document.getElementById('anio-v').value, placas: document.getElementById('placas-v').value, cliente_id: document.getElementById('cliente-v').value };
-            await fetch(id ? `/api/vehiculos/${id}` : '/api/vehiculos', { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
-            alert(id ? "¡Vehículo actualizado!" : "¡Vehículo registrado!");
-            cambiarModoVehiculo('add');
-            cargarDatos();
-        });
+    // --- PESTAÑAS Y BUSCADOR ---
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        $('tab-ordenes').classList.toggle('oculto', tab !== 'ordenes');
+        $('tab-clientes-vehiculos').classList.toggle('oculto', tab !== 'clientes-vehiculos');
+        $('tab-personal-refacciones').classList.toggle('oculto', tab !== 'personal-refacciones');
+      });
+    });
 
-        document.getElementById('form-orden').addEventListener('submit', async e => {
-            e.preventDefault();
-            const datos = { folio: document.getElementById('folio-o').value, descripcion: document.getElementById('desc-o').value, vehiculo_id: document.getElementById('vehiculo-o').value };
-            await fetch('/api/ordenes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
-            alert("¡Orden generada con éxito!");
-            e.target.reset();
-            cargarDatos();
-        });
+    $('buscador-global').addEventListener('input', (e) => {
+      state.search = e.target.value.trim().toLowerCase();
+      renderAll();
+    });
 
-        document.getElementById('form-empleado').addEventListener('submit', async e => {
-            e.preventDefault();
-            const id = document.getElementById('edit-id-empleado').value;
-            const datos = { nombre: document.getElementById('nombre-e').value, puesto: document.getElementById('puesto-e').value, telefono: document.getElementById('telefono-e').value };
-            await fetch(id ? `/api/empleados/${id}` : '/api/empleados', { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
-            alert(id ? "¡Empleado actualizado!" : "¡Empleado registrado!");
-            cambiarModoEmpleado('add');
-            cargarDatos();
-        });
+    // --- CARGA DE DATOS ---
+    async function loadAllData() {
+      try {
+        const [clientes, vehiculos, ordenes, empleados, refacciones] = await Promise.all([
+          api('/api/clientes'),
+          api('/api/vehiculos'),
+          api('/api/ordenes'),
+          api('/api/empleados'),
+          api('/api/refacciones')
+        ]);
+        state.clientes = clientes;
+        state.vehiculos = vehiculos;
+        state.ordenes = ordenes;
+        state.empleados = empleados;
+        state.refacciones = refacciones;
+        renderAll();
+      } catch (err) {
+        showToast('Error al cargar datos: ' + err.message);
+      }
+    }
 
-        document.getElementById('form-refaccion').addEventListener('submit', async e => {
-            e.preventDefault();
-            const id = document.getElementById('edit-id-refaccion').value;
-            const datos = { nombre: document.getElementById('nombre-r').value, precio: document.getElementById('precio-r').value, stock: document.getElementById('stock-r').value };
-            await fetch(id ? `/api/refacciones/${id}` : '/api/refacciones', { method: id ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
-            alert(id ? "¡Refacción actualizada!" : "¡Refacción registrada!");
-            cambiarModoRef('add');
-            cargarDatos();
+    function matchesSearch(text) {
+      if (!state.search) return true;
+      return String(text || '').toLowerCase().includes(state.search);
+    }
+
+    function renderAll() {
+      $('kpi-clientes').textContent = state.clientes.length;
+      $('kpi-vehiculos').textContent = state.vehiculos.length;
+      $('kpi-ordenes').textContent = state.ordenes.length;
+      $('kpi-empleados').textContent = state.empleados.length;
+      $('kpi-refacciones').textContent = state.refacciones.length;
+
+      renderSelects();
+      renderOrdenes();
+      renderClientes();
+      renderVehiculos();
+      renderEmpleados();
+      renderRefacciones();
+    }
+
+    function renderSelects() {
+      $('vehiculo-cliente').innerHTML =
+        '<option value="">Seleccionar cliente...</option>' +
+        state.clientes.map((c) => {
+          const full = `${c.nombre || ''} ${c.apellidos || ''}`.trim();
+          return `<option value="${escapeHtml(full)}">${escapeHtml(full)}</option>`;
+        }).join('');
+
+      $('orden-vehiculo').innerHTML =
+        '<option value="">Seleccionar vehículo...</option>' +
+        state.vehiculos.map((v) => {
+          const label = `${v.marca || ''} ${v.modelo || ''} (${v.año || ''}) - ${v.placas || ''}`;
+          return `<option value="${escapeHtml(label)}">${escapeHtml(label)}</option>`;
+        }).join('');
+    }
+
+    // --- ÓRDENES ---
+    function renderOrdenes() {
+      const mecanicos = state.empleados.filter((e) => e.puesto === 'mecanico');
+      const filtradas = state.ordenes.filter((o) =>
+        matchesSearch(`${o.folio} ${o.descripcion} ${o.vehiculo || ''} ${o.estado} ${o.mecanico_asignado}`)
+      );
+
+      $('lista-ordenes').innerHTML = filtradas.length
+        ? filtradas.map((o) => {
+            const estado = o.estado || 'recibido';
+            const badgeClass = `badge-${estado}`;
+            const opcionesMec = ['<option value="">Asignar mecánico...</option>']
+              .concat(
+                mecanicos.map((m) => {
+                  const sel = o.mecanico_asignado === m.nombre ? 'selected' : '';
+                  return `<option value="${escapeHtml(m.nombre)}" ${sel}>${escapeHtml(m.nombre)}</option>`;
+                })
+              ).join('');
+
+            return `
+              <div class="item-row" data-orden-id="${o._id}">
+                <div class="item-top">
+                  <strong>Folio ${escapeHtml(o.folio)}</strong>
+                  <span class="badge ${badgeClass}">${escapeHtml(estado)}</span>
+                </div>
+                <div class="item-meta">${escapeHtml(o.descripcion)}</div>
+                <div class="item-meta">Mecánico: <strong>${escapeHtml(o.mecanico_asignado || 'Sin asignar')}</strong></div>
+                <div class="order-controls">
+                  <select class="select-mec" data-id="${o._id}">${opcionesMec}</select>
+                  <button type="button" class="btn-success btn-sm btn-terminar" data-id="${o._id}">Marcar Terminado</button>
+                  <button type="button" class="btn-danger btn-sm btn-del-orden" data-id="${o._id}">Eliminar</button>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : '<p class="item-meta">No hay órdenes registradas.</p>';
+
+      document.querySelectorAll('.select-mec').forEach((sel) => {
+        sel.addEventListener('change', async (e) => {
+          const id = e.target.dataset.id;
+          const mecanico_asignado = e.target.value || 'Sin asignar';
+          await api(`/api/ordenes/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify({ mecanico_asignado, estado: 'en_proceso' })
+          });
+          showToast('Mecánico asignado');
+          loadAllData();
         });
-    </script>
+      });
+
+      document.querySelectorAll('.btn-terminar').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          const id = e.target.dataset.id;
+          await api(`/api/ordenes/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify({ estado: 'terminado' })
+          });
+          showToast('Orden marcada como terminada');
+          loadAllData();
+        });
+      });
+
+      document.querySelectorAll('.btn-del-orden').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          const id = e.target.dataset.id;
+          await api(`/api/ordenes/${id}`, { method: 'DELETE' });
+          showToast('Orden eliminada');
+          loadAllData();
+        });
+      });
+    }
+
+    $('form-orden').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await api('/api/ordenes', {
+        method: 'POST',
+        body: JSON.stringify({
+          folio: $('orden-folio').value.trim(),
+          descripcion: $('orden-descripcion').value.trim(),
+          vehiculo: $('orden-vehiculo').value
+        })
+      });
+      $('form-orden').reset();
+      showToast('Orden creada');
+      loadAllData();
+    });
+
+    // --- CLIENTES ---
+    function setClienteMode(mode) {
+      state.mode.cliente = mode;
+      $('estado-cliente').textContent = mode === 'edit' ? 'Modo: Actualizar' : 'Modo: Añadir';
+      $('btn-guardar-cliente').textContent = mode === 'edit' ? 'Actualizar Cliente' : 'Guardar Cliente';
+      if (mode === 'add') {
+        state.selected.clienteId = null;
+        $('form-cliente').reset();
+      }
+    }
+
+    $('modo-cliente-add').addEventListener('click', () => setClienteMode('add'));
+    $('modo-cliente-edit').addEventListener('click', () => {
+      if (!state.selected.clienteId) return showToast('Selecciona un cliente primero');
+      setClienteMode('edit');
+    });
+
+    function renderClientes() {
+      const lista = state.clientes.filter((c) =>
+        matchesSearch(`${c.nombre} ${c.apellidos} ${c.telefono} ${c.correo}`)
+      );
+      $('lista-clientes').innerHTML = lista.length
+        ? lista.map((c) => {
+            const selected = state.selected.clienteId === c._id ? 'selected' : '';
+            return `
+              <div class="item-row ${selected}" data-id="${c._id}">
+                <div class="item-top">
+                  <strong>${escapeHtml(c.nombre)} ${escapeHtml(c.apellidos || '')}</strong>
+                  <button type="button" class="btn-danger btn-sm btn-del-cliente" data-id="${c._id}">Eliminar</button>
+                </div>
+                <div class="item-meta">📞 ${escapeHtml(c.telefono || '')} · ✉️ ${escapeHtml(c.correo || '')}</div>
+              </div>
+            `;
+          }).join('')
+        : '<p class="item-meta">Sin clientes.</p>';
+
+      $('lista-clientes').querySelectorAll('.item-row').forEach((row) => {
+        row.addEventListener('click', (e) => {
+          if (e.target.classList.contains('btn-del-cliente')) return;
+          const cli = state.clientes.find((x) => x._id === row.dataset.id);
+          if (!cli) return;
+          state.selected.clienteId = cli._id;
+          $('cliente-nombre').value = cli.nombre || '';
+          $('cliente-apellidos').value = cli.apellidos || '';
+          $('cliente-telefono').value = cli.telefono || '';
+          $('cliente-correo').value = cli.correo || '';
+          setClienteMode('edit');
+          renderClientes();
+        });
+      });
+
+      $('lista-clientes').querySelectorAll('.btn-del-cliente').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          await api(`/api/clientes/${btn.dataset.id}`, { method: 'DELETE' });
+          if (state.selected.clienteId === btn.dataset.id) setClienteMode('add');
+          showToast('Cliente eliminado');
+          loadAllData();
+        });
+      });
+    }
+
+    $('form-cliente').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        nombre: $('cliente-nombre').value.trim(),
+        apellidos: $('cliente-apellidos').value.trim(),
+        telefono: $('cliente-telefono').value.trim(),
+        correo: $('cliente-correo').value.trim()
+      };
+      if (state.mode.cliente === 'edit' && state.selected.clienteId) {
+        await api(`/api/clientes/${state.selected.clienteId}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload)
+        });
+        showToast('Cliente actualizado');
+      } else {
+        await api('/api/clientes', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        showToast('Cliente registrado');
+      }
+      setClienteMode('add');
+      loadAllData();
+    });
+
+    // --- VEHÍCULOS ---
+    function setVehiculoMode(mode) {
+      state.mode.vehiculo = mode;
+      $('estado-vehiculo').textContent = mode === 'edit' ? 'Modo: Actualizar' : 'Modo: Añadir';
+      $('btn-guardar-vehiculo').textContent = mode === 'edit' ? 'Actualizar Vehículo' : 'Guardar Vehículo';
+      if (mode === 'add') {
+        state.selected.vehiculoId = null;
+        $('form-vehiculo').reset();
+      }
+    }
+
+    $('modo-vehiculo-add').addEventListener('click', () => setVehiculoMode('add'));
+    $('modo-vehiculo-edit').addEventListener('click', () => {
+      if (!state.selected.vehiculoId) return showToast('Selecciona un vehículo primero');
+      setVehiculoMode('edit');
+    });
+
+    function renderVehiculos() {
+      const lista = state.vehiculos.filter((v) =>
+        matchesSearch(`${v.marca} ${v.modelo} ${v.año} ${v.placas} ${v.cliente || ''}`)
+      );
+      $('lista-vehiculos').innerHTML = lista.length
+        ? lista.map((v) => {
+            const selected = state.selected.vehiculoId === v._id ? 'selected' : '';
+            return `
+              <div class="item-row ${selected}" data-id="${v._id}">
+                <div class="item-top">
+                  <strong>${escapeHtml(v.marca)} ${escapeHtml(v.modelo)} (${escapeHtml(v.año)})</strong>
+                  <button type="button" class="btn-danger btn-sm btn-del-vehiculo" data-id="${v._id}">Eliminar</button>
+                </div>
+                <div class="item-meta">Placas: <strong>${escapeHtml(v.placas)}</strong> ${v.cliente ? `· Cliente: ${escapeHtml(v.cliente)}` : ''}</div>
+              </div>
+            `;
+          }).join('')
+        : '<p class="item-meta">Sin vehículos registrados.</p>';
+
+      $('lista-vehiculos').querySelectorAll('.item-row').forEach((row) => {
+        row.addEventListener('click', (e) => {
+          if (e.target.classList.contains('btn-del-vehiculo')) return;
+          const veh = state.vehiculos.find((x) => x._id === row.dataset.id);
+          if (!veh) return;
+          state.selected.vehiculoId = veh._id;
+          $('vehiculo-marca').value = veh.marca || '';
+          $('vehiculo-modelo').value = veh.modelo || '';
+          $('vehiculo-anio').value = veh.año || '';
+          $('vehiculo-placas').value = veh.placas || '';
+          $('vehiculo-cliente').value = veh.cliente || '';
+          setVehiculoMode('edit');
+          renderVehiculos();
+        });
+      });
+
+      $('lista-vehiculos').querySelectorAll('.btn-del-vehiculo').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          await api(`/api/vehiculos/${btn.dataset.id}`, { method: 'DELETE' });
+          if (state.selected.vehiculoId === btn.dataset.id) setVehiculoMode('add');
+          showToast('Vehículo eliminado');
+          loadAllData();
+        });
+      });
+    }
+
+    $('form-vehiculo').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        marca: $('vehiculo-marca').value.trim(),
+        modelo: $('vehiculo-modelo').value.trim(),
+        año: Number($('vehiculo-anio').value),
+        placas: $('vehiculo-placas').value.trim(),
+        cliente: $('vehiculo-cliente').value
+      };
+      if (state.mode.vehiculo === 'edit' && state.selected.vehiculoId) {
+        await api(`/api/vehiculos/${state.selected.vehiculoId}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload)
+        });
+        showToast('Vehículo actualizado');
+      } else {
+        await api('/api/vehiculos', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        showToast('Vehículo registrado');
+      }
+      setVehiculoMode('add');
+      loadAllData();
+    });
+
+    // --- EMPLEADOS ---
+    function setEmpleadoMode(mode) {
+      state.mode.empleado = mode;
+      $('estado-empleado').textContent = mode === 'edit' ? 'Modo: Actualizar' : 'Modo: Añadir';
+      $('btn-guardar-empleado').textContent = mode === 'edit' ? 'Actualizar Empleado' : 'Guardar Empleado';
+      if (mode === 'add') {
+        state.selected.empleadoId = null;
+        $('form-empleado').reset();
+      }
+    }
+
+    $('modo-empleado-add').addEventListener('click', () => setEmpleadoMode('add'));
+    $('modo-empleado-edit').addEventListener('click', () => {
+      if (!state.selected.empleadoId) return showToast('Selecciona un empleado primero');
+      setEmpleadoMode('edit');
+    });
+
+    function renderEmpleados() {
+      const lista = state.empleados.filter((emp) =>
+        matchesSearch(`${emp.nombre} ${emp.puesto} ${emp.telefono}`)
+      );
+      $('lista-empleados').innerHTML = lista.length
+        ? lista.map((emp) => {
+            const selected = state.selected.empleadoId === emp._id ? 'selected' : '';
+            return `
+              <div class="item-row ${selected}" data-id="${emp._id}">
+                <div class="item-top">
+                  <strong>${escapeHtml(emp.nombre)}</strong>
+                  <button type="button" class="btn-danger btn-sm btn-del-empleado" data-id="${emp._id}">Eliminar</button>
+                </div>
+                <div class="item-meta">Puesto: ${escapeHtml(emp.puesto)} · 📞 ${escapeHtml(emp.telefono || '')}</div>
+              </div>
+            `;
+          }).join('')
+        : '<p class="item-meta">Sin empleados.</p>';
+
+      $('lista-empleados').querySelectorAll('.item-row').forEach((row) => {
+        row.addEventListener('click', (e) => {
+          if (e.target.classList.contains('btn-del-empleado')) return;
+          const emp = state.empleados.find((x) => x._id === row.dataset.id);
+          if (!emp) return;
+          state.selected.empleadoId = emp._id;
+          $('empleado-nombre').value = emp.nombre || '';
+          $('empleado-puesto').value = emp.puesto || '';
+          $('empleado-telefono').value = emp.telefono || '';
+          setEmpleadoMode('edit');
+          renderEmpleados();
+        });
+      });
+
+      $('lista-empleados').querySelectorAll('.btn-del-empleado').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          await api(`/api/empleados/${btn.dataset.id}`, { method: 'DELETE' });
+          if (state.selected.empleadoId === btn.dataset.id) setEmpleadoMode('add');
+          showToast('Empleado eliminado');
+          loadAllData();
+        });
+      });
+    }
+
+    $('form-empleado').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        nombre: $('empleado-nombre').value.trim(),
+        puesto: $('empleado-puesto').value,
+        telefono: $('empleado-telefono').value.trim()
+      };
+      if (state.mode.empleado === 'edit' && state.selected.empleadoId) {
+        await api(`/api/empleados/${state.selected.empleadoId}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload)
+        });
+        showToast('Empleado actualizado');
+      } else {
+        await api('/api/empleados', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        showToast('Empleado registrado');
+      }
+      setEmpleadoMode('add');
+      loadAllData();
+    });
+
+    // --- REFACCIONES ---
+    function setRefaccionMode(mode) {
+      state.mode.refaccion = mode;
+      $('estado-refaccion').textContent = mode === 'edit' ? 'Modo: Actualizar' : 'Modo: Añadir';
+      $('btn-guardar-refaccion').textContent = mode === 'edit' ? 'Actualizar Refacción' : 'Guardar Refacción';
+      if (mode === 'add') {
+        state.selected.refaccionId = null;
+        $('form-refaccion').reset();
+      }
+    }
+
+    $('modo-refaccion-add').addEventListener('click', () => setRefaccionMode('add'));
+    $('modo-refaccion-edit').addEventListener('click', () => {
+      if (!state.selected.refaccionId) return showToast('Selecciona una refacción primero');
+      setRefaccionMode('edit');
+    });
+
+    function renderRefacciones() {
+      const lista = state.refacciones.filter((ref) =>
+        matchesSearch(`${ref.nombre} ${ref.precio} ${ref.stock}`)
+      );
+      $('lista-refacciones').innerHTML = lista.length
+        ? lista.map((ref) => {
+            const selected = state.selected.refaccionId === ref._id ? 'selected' : '';
+            return `
+              <div class="item-row ${selected}" data-id="${ref._id}">
+                <div class="item-top">
+                  <strong>${escapeHtml(ref.nombre)}</strong>
+                  <button type="button" class="btn-danger btn-sm btn-del-refaccion" data-id="${ref._id}">Eliminar</button>
+                </div>
+                <div class="item-meta">$${Number(ref.precio || 0).toFixed(2)} · Stock: <strong>${Number(ref.stock || 0)}</strong></div>
+              </div>
+            `;
+          }).join('')
+        : '<p class="item-meta">Sin refacciones.</p>';
+
+      $('lista-refacciones').querySelectorAll('.item-row').forEach((row) => {
+        row.addEventListener('click', (e) => {
+          if (e.target.classList.contains('btn-del-refaccion')) return;
+          const ref = state.refacciones.find((x) => x._id === row.dataset.id);
+          if (!ref) return;
+          state.selected.refaccionId = ref._id;
+          $('refaccion-nombre').value = ref.nombre || '';
+          $('refaccion-precio').value = ref.precio ?? '';
+          $('refaccion-stock').value = ref.stock ?? '';
+          setRefaccionMode('edit');
+          renderRefacciones();
+        });
+      });
+
+      $('lista-refacciones').querySelectorAll('.btn-del-refaccion').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          await api(`/api/refacciones/${btn.dataset.id}`, { method: 'DELETE' });
+          if (state.selected.refaccionId === btn.dataset.id) setRefaccionMode('add');
+          showToast('Refacción eliminada');
+          loadAllData();
+        });
+      });
+    }
+
+    $('form-refaccion').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        nombre: $('refaccion-nombre').value.trim(),
+        precio: Number($('refaccion-precio').value),
+        stock: Number($('refaccion-stock').value)
+      };
+      if (state.mode.refaccion === 'edit' && state.selected.refaccionId) {
+        await api(`/api/refacciones/${state.selected.refaccionId}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload)
+        });
+        showToast('Refacción actualizada');
+      } else {
+        await api('/api/refacciones', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        showToast('Refacción registrada');
+      }
+      setRefaccionMode('add');
+      loadAllData();
+    });
+
+    // Restaurar sesión si existe
+    const saved = sessionStorage.getItem('autogest_user');
+    if (saved) {
+      try {
+        state.user = JSON.parse(saved);
+        enterPanel();
+      } catch (_) {
+        sessionStorage.removeItem('autogest_user');
+      }
+    }
+  </script>
 </body>
 </html>
