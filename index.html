@@ -242,8 +242,12 @@
     }
 
     .badge-recibido { background: #dbeafe; color: #1e40af; }
-    .badge-en_proceso { background: #fef3c7; color: #92400e; }
-    .badge-terminado { background: #dcfce7; color: #166534; }
+    .badge-diagnostico,
+    .badge-en_reparacion,
+    .badge-esperando_refaccion { background: #fef3c7; color: #92400e; }
+    .badge-terminado,
+    .badge-entregado { background: #dcfce7; color: #166534; }
+    .badge-cancelado { background: #fee2e2; color: #991b1b; }
 
     .order-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .order-controls select { width: auto; min-width: 165px; padding: 6px 10px; font-size: 0.82rem; }
@@ -629,7 +633,6 @@
       return e ? e.nombre : 'Sin asignar';
     }
 
-    // --- LOGIN ---
     $('form-login').addEventListener('submit', async (e) => {
       e.preventDefault();
       $('login-error').textContent = '';
@@ -664,7 +667,6 @@
       loadAllData();
     }
 
-    // --- CONTRASEÑA ---
     $('btn-abrir-password').addEventListener('click', () => {
       $('form-password').reset();
       $('modal-password').classList.remove('oculto');
@@ -684,7 +686,6 @@
       }
     });
 
-    // --- PESTAÑAS Y BUSCADOR ---
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
@@ -701,7 +702,6 @@
       renderAll();
     });
 
-    // --- CARGA ---
     async function loadAllData() {
       try {
         const [clientes, vehiculos, ordenes, empleados, refacciones] = await Promise.all([
@@ -758,17 +758,17 @@
         }).join('');
     }
 
-    // --- ÓRDENES ---
     function renderOrdenes() {
       const mecanicos = state.empleados.filter((e) => e.puesto === 'mecanico');
       const filtradas = state.ordenes.filter((o) =>
-        matchesSearch(`${o.folio} ${o.descripcion || ''} ${getVehiculoLabelById(o.vehiculo_id)} ${o.estado} ${getEmpleadoNombreById(o.mecanico_id)}`)
+        matchesSearch(`${o.folio} ${o.observaciones || o.descripcion || ''} ${getVehiculoLabelById(o.vehiculo_id)} ${o.estado} ${getEmpleadoNombreById(o.mecanico_id)}`)
       );
 
       $('lista-ordenes').innerHTML = filtradas.length
         ? filtradas.map((o) => {
             const estado = o.estado || 'recibido';
             const mecNombre = getEmpleadoNombreById(o.mecanico_id);
+            const detalle = o.observaciones || o.descripcion || '';
             const opcionesMec = ['<option value="">Asignar mecánico...</option>']
               .concat(
                 mecanicos.map((m) => {
@@ -784,7 +784,7 @@
                   <span class="badge badge-${escapeHtml(estado)}">${escapeHtml(estado)}</span>
                 </div>
                 <div class="item-meta">Vehículo: <strong>${escapeHtml(getVehiculoLabelById(o.vehiculo_id))}</strong></div>
-                ${o.descripcion ? `<div class="item-meta">${escapeHtml(o.descripcion)}</div>` : ''}
+                ${detalle ? `<div class="item-meta">${escapeHtml(detalle)}</div>` : ''}
                 <div class="item-meta">Mecánico: <strong>${escapeHtml(mecNombre)}</strong></div>
                 <div class="order-controls">
                   <select class="select-mec" data-id="${o._id}">${opcionesMec}</select>
@@ -799,12 +799,9 @@
       document.querySelectorAll('.select-mec').forEach((sel) => {
         sel.addEventListener('change', async (e) => {
           try {
-            const body = e.target.value
-              ? { mecanico_id: e.target.value, estado: 'en_proceso' }
-              : { mecanico_id: '' };
             await api(`/api/ordenes/${e.target.dataset.id}`, {
               method: 'PUT',
-              body: JSON.stringify(body)
+              body: JSON.stringify({ mecanico_id: e.target.value || null })
             });
             notifyAction('Mecánico asignado correctamente.');
             await loadAllData();
@@ -849,7 +846,7 @@
           method: 'POST',
           body: JSON.stringify({
             folio: $('orden-folio').value.trim(),
-            descripcion: $('orden-descripcion').value.trim(),
+            observaciones: $('orden-descripcion').value.trim(),
             vehiculo_id: $('orden-vehiculo').value
           })
         });
@@ -861,7 +858,6 @@
       }
     });
 
-    // --- CLIENTES ---
     function setClienteMode(mode) {
       state.mode.cliente = mode;
       $('estado-cliente').textContent = mode === 'edit' ? 'Modo: Actualizar' : 'Modo: Añadir';
@@ -950,7 +946,6 @@
       }
     });
 
-    // --- VEHÍCULOS ---
     function setVehiculoMode(mode) {
       state.mode.vehiculo = mode;
       $('estado-vehiculo').textContent = mode === 'edit' ? 'Modo: Actualizar' : 'Modo: Añadir';
@@ -1043,7 +1038,6 @@
       }
     });
 
-    // --- EMPLEADOS ---
     function setEmpleadoMode(mode) {
       state.mode.empleado = mode;
       $('estado-empleado').textContent = mode === 'edit' ? 'Modo: Actualizar' : 'Modo: Añadir';
@@ -1130,7 +1124,6 @@
       }
     });
 
-    // --- REFACCIONES ---
     function setRefaccionMode(mode) {
       state.mode.refaccion = mode;
       $('estado-refaccion').textContent = mode === 'edit' ? 'Modo: Actualizar' : 'Modo: Añadir';
